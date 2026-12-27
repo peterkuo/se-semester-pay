@@ -51,3 +51,11 @@
 - `id`: Hitung offline 25 hari cuti legal Swedia, tunjangan 0,43%, aturan 12%, dan pesangon cuti saat berhenti bekerja.
 - `vi`: Tính ngoại tuyến 25 ngày phép năm Thụy Điển, phụ cấp 0,43%, quy tắc 12% và tiền phép khi nghỉ việc.
 - `th`: คำนวณวันลาพักร้อน 25 วันของสวีเดน เบี้ยเพิ่ม 0.43% กฎ 12% และเงินชดเชยวันลาคงเหลือแบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T15:33:50.193Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/se-semester-pay（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/se-semester-pay/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs se-semester-pay --sync --queue` 投遞至 `webApps` 待合批收錄。
