@@ -1,41 +1,53 @@
 # se-semester-pay 接手紀錄
 
-## 施工前查核與適用條件
+## 專案基本資料
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **產品名稱**：`SE Semesterersättning`（中文：瑞典年假與 12% 假期薪資）
+- **地區分類**：**(A) 類硬法規地區限定 App**，`data-region="SE"`（Sweden · *Semesterlagen 1977:480*）
+- **目前版本**：`v001 · Beta`（`version.js`: `'v001'`）
+- **介面語系**：Beta 期雙語 `['sv', 'en']`（`sv*` 用瑞典語，其他語系依 `languages.md` 回退 `en`；轉正前必補齊全 18 語系 UI 與 `PERSONA-QA`）
+- **發布狀態**：**已完成本機 `main` 初始建置與乾淨提交；待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**
 
-## 預覽編號
+## 法規基準（`LAW_META`）
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `region`: `'SE'`
+- `taxYear`: `'2025-2026'`
+- `effectiveFrom`: `'2025-04-01'`
+- `reviewDue`: `'2027-04-01'`（系統日期超過時顯示低調黃色警示條 `#lawReviewBanner`，維持開放試算）
+- `authority`: `'Riksdagen / Arbetsmiljöverket (Semesterlagen 1977:480)'`
 
-## 歷史版本
+## 本輪驗收與評審團 2.1 紀錄
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
+- **評審團 2.1 最終分數**：**93 / 100（零 P0 / 零 P1，達標放行）**
+  - 第 1 輪（87/100）：指出 2 項 P1（`Procentregeln` 下隱藏的預設月薪參與比較基準、手機 `Resultat` 分頁未隱藏 `#mobileLiveBar` 擠出 `.action-bar`）與 P2 文案／上限微瑕。
+  - 第 2 輪（93/100）：完成對稱等效月薪推算、隱藏 `#mobileLiveBar`、移除重複負號、鎖定 `#unusedUp` 上限至 `paidDays` 與收斂手機 `<header>` 至 `47px`；最後再微調 `.toast-undo` 44px 熱區與 Undo `dirty` 旗標同步並重跑全套硬防線。
+- **自動化硬防線**：
+  - `node tools/prepare-preview.mjs`：`Preview v001`（`offline.html` 同步）
+  - `node --test tools/verify.mjs`：**20/20 pass, 0 fail, 0 skipped**（含 `LAW_META`、`Date.UTC`、整數 *öre* 零尾差、18 語 `directory-names.json`）
+  - `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**
+  - `node ../webapp-kit/tools/stability-smoke.mjs .`：**8/8 gates pass**
+- **實機／模擬版面指標**：
+  - 桌機 `1280×800`：`shRatio = 1.00`，`headerH = 44px`，左右雙欄一屏收盡無水平溢位。
+  - 手機 `390×844`：`headerH = 47px`（≤ 56px），`Underlag` 分頁 `shRatio = 1.00`，`Resultat` 分頁 `shRatio = 1.19`（≤ 1.6）。
+  - **待實機項目**：正式站上線後須補 iPhone Safari / iPad / Android Chrome 主畫面安裝、列印與斷網實測。
 
-## 正式站瀏覽統計
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 使用 taione 的 GoatCounter，限定正式站 /se-semester-pay/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 se-semester-pay 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- `en`: Calculate Sweden's 25 statutory vacation days, 0.43% Sammaregeln supplement, 12% Procentregeln pay, and termination payout offline (Sweden).
+- `zh-TW`: 離線試算瑞典 25 天法定年假、0.43% 日補貼、12% 假期薪資與離職未休假結算金額（適用瑞典）。
+- `zh-CN`: 离线试算瑞典 25 天法定年假、0.43% 日补贴、12% 假期工资及离职未休假结算金额（适用瑞典）。
+- `ja`: スウェーデンの法定有給25日、0.43%加算（Sammaregeln）、12%休暇手当（Procentregeln）と退職精算をオフラインで試算（スウェーデン）。
+- `ko`: 스웨덴 법정 연차 25일, 0.43% 가산금, 12% 휴가수당 및 퇴직 정산금을 오프라인으로 계산합니다(스웨덴).
+- `es`: Calcula en Suecia los 25 días legales de vacaciones, el 0,43 % de Sammaregeln, el 12 % de Procentregeln y el finiquito offline.
+- `pt`: Calcule offline na Suécia os 25 dias legais de férias, o adicional de 0,43%, os 12% de férias e a rescisão.
+- `fr`: Calculez hors ligne en Suède vos 25 jours de congés légaux, le supplément de 0,43 %, la règle des 12 % et le solde de tout compte.
+- `de`: Berechne offline in Schweden 25 gesetzliche Urlaubstage, 0,43 % Zuschlag, 12 % Urlaubsgeld und Urlaubsabgeltung.
+- `it`: Calcola offline in Svezia i 25 giorni di ferie legali, l'indennità dello 0,43%, il 12% e la liquidazione finale.
+- `ru`: Офлайн-расчёт 25 отпускных дней в Швеции, надбавки 0,43%, правила 12% и расчёта при увольнении.
+- `tr`: İsveç'te 25 yasal izin günü, %0,43 ek ödeme, %12 tatil ücreti ve işten çıkış tazminatını çevrimdışı hesaplayın.
+- `ar`: احسب دون اتصال 25 يوم إجازة قانونية في السويد وبدل 0.43% وقاعدة 12% ومستحقات نهاية الخدمة.
+- `hi`: स्वीडन के 25 वैधानिक अवकाश दिवस, 0.43% भत्ता, 12% नियम और अंतिम भुगतान की ऑफ़लाइन गणना करें।
+- `bn`: সুইডেনের ২৫ দিনের আইনি ছুটি, ০.৪৩% ভাতা, ১২% ছুটির বেতন ও চূড়ান্ত পাওনা অফলাইনে হিসাব করুন।
+- `id`: Hitung offline 25 hari cuti legal Swedia, tunjangan 0,43%, aturan 12%, dan pesangon cuti saat berhenti bekerja.
+- `vi`: Tính ngoại tuyến 25 ngày phép năm Thụy Điển, phụ cấp 0,43%, quy tắc 12% và tiền phép khi nghỉ việc.
+- `th`: คำนวณวันลาพักร้อน 25 วันของสวีเดน เบี้ยเพิ่ม 0.43% กฎ 12% และเงินชดเชยวันลาคงเหลือแบบออฟไลน์

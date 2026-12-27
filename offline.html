@@ -1,119 +1,1098 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="SE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="se-semester-pay — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Sweden Semesterlagen (1977:480) vacation pay calculator — 25 statutory days, 0.43% Sammaregeln supplement, 12% Procentregeln holiday pay and final payout (Semesterersättning). 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="se-semester-pay">
-  <meta property="og:description" content="se-semester-pay — a simple offline counter for phones, tablets and desktops.">
-  <title>se-semester-pay</title>
+  <meta property="og:title" content="SE Semesterersättning">
+  <meta property="og:description" content="Calculate Swedish vacation days, 0.43% Sammaregeln supplement, 12% Procentregeln holiday pay &amp; termination payout offline.">
+  <title>SE Semesterersättning</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efede4;
+  --ink: #232f27;
+  --ink-muted: #526058;
+  --accent: #2f4f42;
+  --accent-ink: #ffffff;
+  --warn: #7d5314;
+  --warn-bg: #fdf4df;
+  --warn-line: #dfc589;
+  --danger: #942b2b;
+  --danger-bg: #fae9e9;
+  --ok-bg: #e7f0ea;
+  --line: #dad8cd;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 36px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(32px, 5svh, 56px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 12px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 24px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+.fatal-banner {
+  width: min(100%, 70rem);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+main {
+  width: min(100%, 70rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+
+.region-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+
+.meta-ver {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.byline { opacity: 0.85; }
+
+.law-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+.banner-ico { flex-shrink: 0; margin-top: 2px; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px; }
+
+#help {
+  padding: 0 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  background: transparent;
+  min-height: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+.tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 3px #00000014;
+}
+
+.mobile-live-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.mobile-live-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.84rem;
+  min-width: 0;
+}
+.mobile-live-nums small { color: var(--ink-muted); }
+
+.mob-jump-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--ok-bg);
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel { display: none; min-width: 0; }
+.panel.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+@media (min-width: 960px) {
+  .tabs, .mobile-live-bar { display: none; }
+  .workspace {
+    grid-template-columns: minmax(360px, 450px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-content: start;
+  }
+  #panelResult {
+    position: sticky;
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+.single-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+@media (min-width: 500px) {
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .span-2 { grid-column: 1 / -1; }
+}
+
+.field-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
+.field-label { font-size: 0.85rem; font-weight: 600; color: var(--ink-muted); }
+
+.seg-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.seg-btn {
+  background: transparent;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  min-height: var(--tap-min);
+  border-radius: 9px;
+  line-height: 1.25;
+}
+.seg-btn.is-selected {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+.field > span { font-weight: 600; color: var(--ink-muted); }
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 10px 0 0;
+}
+
+.input-wrap input {
+  border: 0;
+  background: transparent;
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+}
+.input-wrap input:focus-visible { outline: none; }
+.input-wrap:focus-within { outline: 3px solid #246454; outline-offset: 1px; }
+
+.unit-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+input[type="text"], input[type="date"], select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  position: relative;
+}
+.chip-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.stepper button {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.stepper input {
+  text-align: center;
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+}
+
+.exceptions-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.exceptions-box summary {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+}
+.exceptions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  font-size: 0.84rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  accent-color: var(--accent);
+  margin: 0;
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .card { padding: 13px; gap: 11px; }
+  .hero-box { padding: 10px 12px; }
+  .bd-cell { padding: 8px 10px; }
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.region-badge {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.rule-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.hero-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .hero-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.hero-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.hero-box.is-payout {
+  background: var(--ok-bg);
+  border-color: #c2d6ca;
+}
+.hero-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.hero-num {
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.hero-box.is-payout .hero-num { color: var(--accent); }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+.days-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+.days-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  font-weight: 600;
+}
+.muted-note { color: var(--ink-muted); }
+
+.date-warn {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.84rem;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@media (min-width: 500px) {
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.bd-cell {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.bd-cell span { font-size: 0.8rem; color: var(--ink-muted); }
+.bd-cell strong { font-size: 0.98rem; }
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.action-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  flex: 1 1 9rem;
+}
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--ink);
+  flex: 1 1 7rem;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-muted);
+}
+
+.disclaimer {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* Dialog & shared footer */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+h2 { margin: 0; }
+h3 { margin-bottom: 0.25rem; font-size: 1rem; }
+p { margin-top: 0.25rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.help-disclaimer {
+  background: var(--surface-alt);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-alt);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 1;
+}
+.toast-undo {
+  position: relative;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.toast-undo::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A4 formal print output (R132 / R161) */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    display: block;
+  }
+  main { width: 100%; display: block; }
+  .app-header, .law-banner, .tabs, .mobile-live-bar, .workspace, dialog, #toast, .fatal-banner {
+    display: none !important;
+  }
+  #printSheet {
+    display: block !important;
+  }
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .print-header h1 { margin: 0; font-size: 16pt; }
+  .print-header p { margin: 2px 0 0; font-size: 9.5pt; color: #444; }
+  .print-meta { text-align: end; font-size: 9.5pt; display: grid; gap: 2px; }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 10pt;
+  }
+  .print-table th {
+    text-align: start;
+    background: #efede4;
+    padding: 6px 8px;
+    border: 1px solid #bbb;
+    font-size: 9.5pt;
+  }
+  .print-table td {
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+  }
+  .print-table td:last-child {
+    text-align: end;
+    width: 38%;
+  }
+  .print-total-row td {
+    font-weight: 700;
+    background: #f5f3ec;
+  }
+  .print-disclaimer {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid #ccc;
+    font-size: 8.5pt;
+    color: #444;
+  }
 }
 </style>
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">Ett oväntat fel uppstod. Dina uppgifter ligger kvar lokalt.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Återställ &amp; ladda om</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">se-semester-pay</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">SE Semesterersättning</strong>
+        <span class="region-pill" dir="ltr">SE</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Hjälp &amp; inställningar" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span data-text="lawReviewBanner"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Vyer">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Underlag</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Resultat</button>
+    </nav>
+
+    <div id="mobileLiveBar" class="mobile-live-bar">
+      <div class="mobile-live-nums">
+        <span><small data-text="mobileLivePrefix">Tillägg / Lön:</small> <strong id="mobPrimary" class="tabular" dir="ltr">0 kr</strong></span>
+        <span><small data-text="mobilePayoutPrefix">Slutlön:</small> <strong id="mobPayout" class="tabular" dir="ltr">0 kr</strong></span>
+      </div>
+      <button id="mobJumpResult" type="button" class="mob-jump-btn" data-text="mobileViewResult">Detaljer →</button>
+    </div>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <div class="card form-card">
+          <div class="field-block">
+            <span class="field-label" data-text="ruleLabel">Beräkningsregel</span>
+            <div class="seg-switch" role="group" aria-labelledby="ruleLabelText">
+              <span id="ruleLabelText" class="sr-only" data-text="ruleLabel">Beräkningsregel</span>
+              <button id="ruleSamma" type="button" class="seg-btn is-selected" aria-pressed="true" data-text="ruleSamma">Sammaregeln (0,43 % / dag)</button>
+              <button id="ruleProcent" type="button" class="seg-btn" aria-pressed="false" data-text="ruleProcent">Procentregeln (12 %)</button>
+            </div>
+          </div>
+
+          <div id="sammaFieldGroup" class="single-grid">
+            <label class="field">
+              <span data-text="monthlySalaryLabel">Månadslön (brutto, kr)</span>
+              <div class="input-wrap">
+                <input id="monthlySalary" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" placeholder="38000">
+                <span class="unit-tag" dir="ltr">SEK</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="procentFieldGroup" class="single-grid" hidden>
+            <label class="field">
+              <span data-text="annualGrossLabel">Semesterlönegrundande lön (brutto, kr)</span>
+              <div class="input-wrap">
+                <input id="annualGross" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" placeholder="456000">
+                <span class="unit-tag" dir="ltr">SEK</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field span-2">
+              <span data-text="earningYearLabel">Intjänandeår (1 april – 31 mars)</span>
+              <select id="earningYear">
+                <option value="2025-2026">2025-04-01 – 2026-03-31</option>
+                <option value="2026-2027">2026-04-01 – 2027-03-31</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-text="empStartLabel">Anställd från</span>
+              <input id="empStart" type="date" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span data-text="empEndLabel">Anställd t.o.m.</span>
+              <input id="empEnd" type="date" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <div class="preset-row" role="group">
+            <button id="presetFull" type="button" class="chip-btn" data-text="presetFull">Helår</button>
+            <button id="presetHalf" type="button" class="chip-btn" data-text="presetHalf">6 mån</button>
+            <button id="presetQuarter" type="button" class="chip-btn" data-text="presetQuarter">3 mån</button>
+          </div>
+
+          <div class="single-grid">
+            <label class="field">
+              <span data-text="unusedDaysLabel">Ej uttagna betalda dagar (för slutlön)</span>
+              <div class="stepper">
+                <button id="unusedDown" type="button" aria-label="-1">−</button>
+                <input id="unusedDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="10">
+                <button id="unusedUp" type="button" aria-label="+1">+</button>
+              </div>
+            </label>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Avdrag, rörlig lön &amp; extra dagar (valfritt)</summary>
+            <div class="exceptions-body">
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="entitlementLabel">Avtalad semesterrätt (dagar)</span>
+                  <input id="entitlementDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="25">
+                </label>
+                <label class="field">
+                  <span data-text="savedDaysLabel">Sparade semesterdagar från tidigare år</span>
+                  <input id="savedDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field">
+                  <span data-text="variablePayLabel">Rörlig lön / bonus under året (kr)</span>
+                  <input id="variablePay" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field">
+                  <span data-text="absenceDaysLabel">Ej semesterlönegrundande frånvaro (dagar)</span>
+                  <input id="absenceDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field span-2">
+                  <span data-text="advanceDebtLabel">Förskottssemesterskuld (kr)</span>
+                  <input id="advanceDebt" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+              </div>
+              <label class="check-row">
+                <input id="advanceExempt" type="checkbox">
+                <span data-text="advanceExemptLabel">Undantagen p.g.a. arbetsbrist, sjukdom eller &gt; 5 års anställning</span>
+              </label>
+              <div class="single-grid">
+                <label class="field">
+                  <span data-text="sheetLabel">Märkning på utskrift (valfritt, t.ex. namn / period)</span>
+                  <input id="sheetLabel" type="text" autocomplete="off" size="1">
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResult" class="panel" aria-labelledby="tabResult">
+        <div class="card result-card">
+          <div class="result-head">
+            <span class="region-badge" data-text="regionTag">Sverige · Semesterlagen (1977:480)</span>
+            <span id="rulePill" class="rule-pill">Sammaregeln · § 16 a</span>
+          </div>
+
+          <div class="hero-pair">
+            <div class="hero-box">
+              <span id="heroPrimaryTitle" class="hero-label" data-text="heroTitleSamma">Semestertillägg (Sammaregeln)</span>
+              <output id="heroPrimaryValue" class="hero-num tabular" dir="ltr">4 085,00 kr</output>
+            </div>
+            <div class="hero-box is-payout">
+              <span class="hero-label" data-text="heroPayoutTitle">Semesterersättning (Slutlön)</span>
+              <output id="heroPayoutValue" class="hero-num tabular" dir="ltr">19 114,00 kr</output>
+            </div>
+          </div>
+
+          <div class="days-strip">
+            <span id="daysBadge" class="days-pill tabular">25 betalda · 0 obetalda (av 25)</span>
+            <span id="payoutNote" class="muted-note tabular"></span>
+          </div>
+
+          <p id="dateWarn" class="date-warn" hidden></p>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdSuppLabel" data-text="bdSuppLabel">Tillägg per betald dag</span>
+              <strong id="bdSuppVal" class="tabular" dir="ltr">163,40 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdDailyLabel" data-text="bdDailyTotalLabel">Dagsvärde (4,6 % + 0,43 %)</span>
+              <strong id="bdDailyVal" class="tabular" dir="ltr">1 911,40 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdUnpaidLabel" data-text="bdUnpaidLabel">Avdrag per obetald dag (4,6 %)</span>
+              <strong id="bdUnpaidVal" class="tabular" dir="ltr">−1 748,00 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdCompareLabel">Jämfört med Procentregeln</span>
+              <strong id="bdCompareVal" class="tabular" dir="ltr"></strong>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="printBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span data-text="btnPrint">Skriv ut / A4</span>
+            </button>
+            <button id="copyBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span data-text="btnCopy">Kopiera</span>
+            </button>
+            <button id="sampleBtn" type="button" class="btn-secondary" data-text="btnSample">Ladda exempel</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="btnReset">Återställ</button>
+          </div>
+        </div>
+
+        <p id="disclaimerBox" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="print-sheet" aria-label="A4 Print Summary" hidden>
+      <div class="print-header">
+        <div>
+          <h1 data-text="printTitle">SAMMANSTÄLLNING SEMESTERERSÄTTNING</h1>
+          <p data-text="printSubtitle"></p>
+        </div>
+        <div class="print-meta">
+          <span id="printLabelLine"></span>
+          <span id="printDateLine" class="tabular" dir="ltr"></span>
+        </div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecBasis">Underlag</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printRule">Tillämpad regel</td><td id="pRule" class="tabular"></td></tr>
+          <tr><td data-text="printPeriod">Anställningsperiod i intjänandeår</td><td id="pPeriod" class="tabular" dir="ltr"></td></tr>
+          <tr><td id="pWageLabel">Månadslön (brutto)</td><td id="pWageVal" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="variablePayLabel">Rörlig lön / bonus under året</td><td id="pVarVal" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecDays">Intjänade dagar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printPaidDays">Betalda semesterdagar</td><td id="pPaidDays" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printUnpaidDays">Obetalda semesterdagar</td><td id="pUnpaidDays" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printUnusedTotal">Ej uttagna + sparade dagar</td><td id="pUnusedTotal" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecResult">Beräknade belopp</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printSuppPerDay">Semestertillägg per dag</td><td id="pSuppDay" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printDailyVal">Dagsvärde betald semesterdag</td><td id="pDailyVal" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printPrimary">Semestertillägg / Total semesterlön</td><td id="pPrimary" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printGrossPayout">Brutto semesterersättning (slutlön)</td><td id="pGrossPayout" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printAdvance">Avdrag förskottssemester (§ 29 a)</td><td id="pAdvance" class="tabular" dir="ltr"></td></tr>
+          <tr class="print-total-row"><td data-text="printNetPayout">Netto semesterersättning före skatt</td><td id="pNetPayout" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <p class="print-disclaimer" data-text="disclaimer"></p>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hjälp &amp; inställningar</h2>
+      <button id="close" aria-label="Stäng">×</button>
     </form>
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Språk</label>
+      <select id="language" aria-label="Språk"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <button id="share" type="button" data-text="share">Dela verktyget</button>
+
+    <section class="help-section">
+      <h3 data-text="guideLegalHeading">Svensk semesterrätt (2025–2026)</h3>
+      <p data-text="guideSamma"></p>
+      <p data-text="guideProcent"></p>
+      <p data-text="guideFinal"></p>
+      <p data-text="guidePrivacy"></p>
+      <p class="help-disclaimer" data-text="disclaimer"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Fler appar från TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=se-semester-pay&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -146,9 +1125,216 @@ const RELEASE = 'v001';
 <script>
 'use strict';
 
+// (A) Region-locked SE tool: full UI in Swedish (sv) and English (en); other languages fall back to en.
 const messages = {
+  "sv": {
+    "name": "Svenska",
+    "appTitle": "SE Semesterersättning",
+    "regionTag": "Sverige · Semesterlagen (1977:480)",
+    "language": "Språk",
+    "auto": "Automatiskt",
+    "help": "Hjälp & inställningar",
+    "close": "Stäng",
+    "share": "Dela verktyget",
+    "shareCopied": "Länk kopierad.",
+    "shareFailed": "Kunde inte dela eller kopiera länken.",
+    "shareSummary": "SE Semesterersättning — Räkna ut 25 semesterdagar, 0,43 % semestertillägg (Sammaregeln), 12 % (Procentregeln) och slutlön offline.",
+    "lawReviewBanner": "OBS: Fastställt granskningsdatum för Semesterlagens kontrolltabell har passerats. Kontrollera senaste officiella lydelse hos Riksdagen — beräkningen är fortsatt öppen.",
+    "fatalMessage": "Ett oväntat fel uppstod. Dina uppgifter ligger kvar lokalt.",
+    "fatalRecover": "Återställ & ladda om",
+    "tabCalc": "Underlag",
+    "tabResult": "Resultat",
+    "mobileLivePrefix": "Tillägg / Lön:",
+    "mobilePayoutPrefix": "Slutlön:",
+    "mobileViewResult": "Detaljer →",
+    "ruleLabel": "Beräkningsregel",
+    "ruleSamma": "Sammaregeln (0,43 % / dag)",
+    "ruleProcent": "Procentregeln (12 %)",
+    "monthlySalaryLabel": "Månadslön (brutto, kr)",
+    "annualGrossLabel": "Semesterlönegrundande lön (brutto, kr)",
+    "earningYearLabel": "Intjänandeår (1 april – 31 mars)",
+    "empStartLabel": "Anställd från",
+    "empEndLabel": "Anställd t.o.m.",
+    "presetFull": "Helår",
+    "presetHalf": "6 mån",
+    "presetQuarter": "3 mån",
+    "unusedDaysLabel": "Ej uttagna betalda dagar (för slutlön)",
+    "exceptionsSummary": "Avdrag, rörlig lön & extra dagar (valfritt)",
+    "entitlementLabel": "Avtalad semesterrätt (dagar)",
+    "variablePayLabel": "Rörlig lön / bonus under året (kr)",
+    "savedDaysLabel": "Sparade semesterdagar från tidigare år",
+    "absenceDaysLabel": "Ej semesterlönegrundande frånvaro (dagar)",
+    "advanceDebtLabel": "Förskottssemesterskuld (kr)",
+    "advanceExemptLabel": "Undantagen p.g.a. arbetsbrist, sjukdom eller > 5 års anställning",
+    "sheetLabel": "Märkning på utskrift (valfritt, t.ex. namn / period)",
+    "heroTitleSamma": "Semestertillägg (Sammaregeln)",
+    "heroTitleProcent": "Total semesterlön (Procentregeln)",
+    "heroPayoutTitle": "Semesterersättning (Slutlön)",
+    "pillSamma": "Sammaregeln · § 16 a",
+    "pillProcent": "Procentregeln · § 16 b",
+    "daysBadge": "{paid} betalda · {unpaid} obetalda (av {total})",
+    "daysInvalid": "Kontrollera att slutdatum ligger efter startdatum.",
+    "bdSuppLabel": "Tillägg per betald dag",
+    "bdDailyTotalLabel": "Dagsvärde (4,6 % + 0,43 %)",
+    "bdDailyProcentLabel": "Semesterlön per betald dag",
+    "bdUnpaidLabel": "Avdrag per obetald dag (4,6 %)",
+    "bdBasisLabel": "Löneunderlag ({rate} %)",
+    "bdCompareLabel": "Jämfört med {other}",
+    "compareHigher": "+{amount} högre än {other}",
+    "compareLower": "{amount} lägre än {other}",
+    "compareEqual": "Lika med {other}",
+    "otherProcent": "Procentregeln ({rate}%)",
+    "otherSamma": "Sammaregeln (0,43 %)",
+    "payoutNote": "Avser {days} ej uttagna betalda + sparade dagar{deduction}.",
+    "payoutDeduction": " (−{amount} förskottsavdrag)",
+    "btnPrint": "Skriv ut / A4",
+    "btnCopy": "Kopiera",
+    "btnSample": "Ladda exempel",
+    "btnReset": "Återställ",
+    "undo": "Ångra",
+    "copiedToast": "Sammanställning kopierad.",
+    "sampleToast": "Stockholmsexempel laddat.",
+    "resetToast": "Återställd till standardvärden.",
+    "restoredToast": "Tidigare uppgifter återställda.",
+    "disclaimer": "Endast för lokal beräkning och uppskattning — utgör inte formell juridisk eller skatterättslig rådgivning. Lagstöd: Sverige Semesterlagen (1977:480), Riksdagen / Arbetsmiljöverket (2025–2026).",
+    "printTitle": "SAMMANSTÄLLNING SEMESTERERSÄTTNING",
+    "printSubtitle": "Beräknad lokalt enligt Semesterlagen (1977:480) · Sverige (SE)",
+    "printSecBasis": "Underlag",
+    "printSecDays": "Intjänade dagar",
+    "printSecResult": "Beräknade belopp",
+    "printRule": "Tillämpad regel",
+    "printPeriod": "Anställningsperiod i intjänandeår",
+    "printPaidDays": "Betalda semesterdagar",
+    "printUnpaidDays": "Obetalda semesterdagar",
+    "printUnusedTotal": "Ej uttagna + sparade dagar",
+    "printSuppPerDay": "Semestertillägg per dag",
+    "printDailyVal": "Dagsvärde betald semesterdag",
+    "printPrimary": "Semestertillägg / Total semesterlön",
+    "printGrossPayout": "Brutto semesterersättning (slutlön)",
+    "printAdvance": "Avdrag förskottssemester (§ 29 a)",
+    "printNetPayout": "Netto semesterersättning före skatt",
+    "guideLegalHeading": "Svensk semesterrätt (2025–2026)",
+    "guideSamma": "Sammaregeln (§ 16 a): Gäller normalt månadsavlönade med fast lön. Du behåller din vanliga månadslön under semestern och får ett semestertillägg på 0,43 % av månadslönen per betald dag (plus 0,5 % på rörliga lönedelar per dag). Vid obetald dag görs normalt löneavdrag med 4,6 %.",
+    "guideProcent": "Procentregeln (§ 16 b): Används vid timlön, enbart rörlig lön eller ändrad sysselsättningsgrad. Semesterlönen är 12 % av den semesterlönegrundande lönen (vid 25 lagstadgade dagar; skalas med 0,48 % per extra avtalad dag).",
+    "guideFinal": "Semesterersättning (§§ 28–30): När anställningen upphör betalas intjänade, ej uttagna dagar ut i pengar. Har du fått förskottssemester och slutar inom 5 år kan avdrag ske, såvida du inte sagts upp p.g.a. arbetsbrist eller sjukdom.",
+    "guidePrivacy": "100 % lokalt i webbläsaren: Alla löneuppgifter sparas bara i din enhet och laddas aldrig upp.",
+    "pastTitle": "Versionshistorik",
+    "pastCurrent": "Nuvarande version",
+    "pastHint": "Öppna en låst version i ny flik med egna inställningar eller ladda ner HTML-filen.",
+    "openPast": "Öppna",
+    "savePast": "Ladda ner",
+    "pastAll": "Visa alla versioner",
+    "pastLoading": "Laddar…",
+    "pastEmpty": "Inga tidigare versioner tillgängliga.",
+    "pastUnavailable": "Anslut till internet och öppna versionshistoriken igen för att försöka på nytt.",
+    "installApple": "I Safari: tryck på Dela → Lägg till på hemskärmen → Lägg till.",
+    "installAndroid": "I Chrome: öppna menyn ⋮ och välj Installera eller Lägg till på startskärmen.",
+    "download": "Ladda ner offline-HTML",
+    "browserUpdates": "Webbläsaren kontrollerar uppdateringar automatiskt när sidan öppnas.",
+    "updates": "För att uppdatera installerad app, tryck på ”Sök efter uppdateringar och installera”.",
+    "downloadHelp": "Sparar denna version som en fristående offline-HTML-fil.",
+    "fixedVersion": "Den här HTML-filen uppdateras aldrig automatiskt, även online. Ladda ner på nytt för nyare version.",
+    "author": "TaiOne låter som Taiwan. Om de här små verktygen förenklar din vardag hoppas jag att de för Taiwan lite närmare ditt hjärta.",
+    "feedback": "Rapportera fel / förslag / önskemål",
+    "moreApps": "Fler appar från TaiOne ↗",
+    "moreAppsAria": "Fler appar från TaiOne (öppnas i ny flik)",
+    "checkUpdate": "Sök efter uppdateringar och installera",
+    "checking": "Söker…",
+    "latest": "Redan senaste versionen.",
+    "updated": "Uppdatering sparad. Tillämpas nästa gång du öppnar appen.",
+    "updateFailed": "Uppdateringen misslyckades. Försök igen när du är online."
+  },
   "en": {
     "name": "English",
+    "appTitle": "SE Semesterersättning",
+    "regionTag": "Sweden · Annual Leave Act (Semesterlagen 1977:480)",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & settings",
+    "close": "Close",
+    "share": "Share tool",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "shareSummary": "SE Semesterersättning — Calculate Sweden's 25 statutory vacation days, 0.43% Sammaregeln supplement, 12% Procentregeln holiday pay & final payout offline.",
+    "lawReviewBanner": "Notice: The verification review date for this Semesterlagen rate table has passed. Please verify current rules via Riksdagen — calculation remains open.",
+    "fatalMessage": "An unexpected error occurred. Your data remains local.",
+    "fatalRecover": "Reset & reload",
+    "tabCalc": "Inputs",
+    "tabResult": "Results",
+    "mobileLivePrefix": "Holiday pay:",
+    "mobilePayoutPrefix": "Final payout:",
+    "mobileViewResult": "Details →",
+    "ruleLabel": "Calculation rule",
+    "ruleSamma": "Sammaregeln (0.43% / day)",
+    "ruleProcent": "Procentregeln (12%)",
+    "monthlySalaryLabel": "Monthly gross salary (SEK)",
+    "annualGrossLabel": "Vacation-qualifying gross pay (SEK)",
+    "earningYearLabel": "Earning year (Apr 1 – Mar 31)",
+    "empStartLabel": "Employed from",
+    "empEndLabel": "Employed through",
+    "presetFull": "Full year",
+    "presetHalf": "6 mos",
+    "presetQuarter": "3 mos",
+    "unusedDaysLabel": "Unused paid days (for final payout)",
+    "exceptionsSummary": "Variable pay, saved days & deductions (optional)",
+    "entitlementLabel": "Contractual vacation days",
+    "variablePayLabel": "Variable pay / bonus in earning year (SEK)",
+    "savedDaysLabel": "Saved vacation days from prior years",
+    "absenceDaysLabel": "Non-qualifying absence (days)",
+    "advanceDebtLabel": "Advance vacation debt (Förskottssemester, SEK)",
+    "advanceExemptLabel": "Exempt due to redundancy (arbetsbrist), illness, or > 5 yrs tenure",
+    "sheetLabel": "Print label (optional, e.g. name / period)",
+    "heroTitleSamma": "Holiday Supplement (Sammaregeln)",
+    "heroTitleProcent": "Total Holiday Pay (Procentregeln)",
+    "heroPayoutTitle": "Final Payout (Semesterersättning)",
+    "pillSamma": "Sammaregeln · § 16 a",
+    "pillProcent": "Procentregeln · § 16 b",
+    "daysBadge": "{paid} paid · {unpaid} unpaid (of {total})",
+    "daysInvalid": "Check that end date is on or after start date.",
+    "bdSuppLabel": "Supplement per paid day",
+    "bdDailyTotalLabel": "Daily value (4.6% + 0.43%)",
+    "bdDailyProcentLabel": "Holiday pay per paid day",
+    "bdUnpaidLabel": "Unpaid day deduction (4.6%)",
+    "bdBasisLabel": "Qualifying pay basis ({rate}%)",
+    "bdCompareLabel": "Comparison vs {other}",
+    "compareHigher": "+{amount} higher than {other}",
+    "compareLower": "{amount} lower than {other}",
+    "compareEqual": "Equal to {other}",
+    "otherProcent": "Procentregeln ({rate}%)",
+    "otherSamma": "Sammaregeln (0.43%)",
+    "payoutNote": "Covers {days} unused paid + saved days{deduction}.",
+    "payoutDeduction": " (−{amount} advance offset)",
+    "btnPrint": "Print / A4",
+    "btnCopy": "Copy",
+    "btnSample": "Load example",
+    "btnReset": "Reset",
+    "undo": "Undo",
+    "copiedToast": "Summary copied to clipboard.",
+    "sampleToast": "Stockholm example loaded.",
+    "resetToast": "Reset to defaults.",
+    "restoredToast": "Previous values restored.",
+    "disclaimer": "For local estimation only — not formal legal or tax advice. Legal basis: Swedish Annual Leave Act (Semesterlagen 1977:480), Riksdagen / Arbetsmiljöverket (2025–2026).",
+    "printTitle": "VACATION PAY & FINAL PAYOUT SUMMARY",
+    "printSubtitle": "Calculated locally under Swedish Semesterlagen (1977:480) · Sweden (SE)",
+    "printSecBasis": "Calculation Basis",
+    "printSecDays": "Earned Entitlement",
+    "printSecResult": "Calculated Amounts",
+    "printRule": "Applied rule",
+    "printPeriod": "Employment period in earning year",
+    "printPaidDays": "Paid vacation days",
+    "printUnpaidDays": "Unpaid vacation days",
+    "printUnusedTotal": "Unused + saved days",
+    "printSuppPerDay": "Supplement per paid day",
+    "printDailyVal": "Daily value per paid day",
+    "printPrimary": "Holiday supplement / total holiday pay",
+    "printGrossPayout": "Gross final payout (Semesterersättning)",
+    "printAdvance": "Advance vacation offset (§ 29 a)",
+    "printNetPayout": "Net final payout before tax",
+    "guideLegalHeading": "Swedish Annual Leave Rules (2025–2026)",
+    "guideSamma": "Sammaregeln (§ 16 a): Default for fixed monthly salaries. You keep your monthly salary during leave plus a 0.43% supplement per paid day (and 0.5% of variable pay per paid day). Unpaid days reduce monthly pay by ~4.6% per day.",
+    "guideProcent": "Procentregeln (§ 16 b): Used for hourly wages, variable-only pay, or changed working hours. Holiday pay equals 12% of qualifying gross wages (for 25 statutory days, scaling by 0.48% per extra contractual day).",
+    "guideFinal": "Final payout (§§ 28–30): Unused earned and saved paid days are paid out on termination. Advance vacation debt (förskottssemester) may be offset within 5 years unless terminated due to redundancy or illness.",
+    "guidePrivacy": "100% local in your browser: All salary figures remain on your device with zero uploads.",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1344,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -173,638 +1355,17 @@ const messages = {
     "feedback": "Report issue / suggestion / wish",
     "moreApps": "More apps by TaiOne ↗",
     "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -818,94 +1379,668 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'se-semester-pay.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
+// Sweden Semesterlagen (1977:480) vacation pay & final payout calculation engine.
+// All monetary calculations use integer öre (1 SEK = 100 öre) to guarantee zero rounding drift.
+// All calendar day calculations use Date.UTC() to avoid Europe/Stockholm DST +/- 1 day skew.
+
+const LAW_META = Object.freeze({
+  region: 'SE',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-04-01',
+  reviewDue: '2027-04-01',
+  authority: 'Riksdagen / Arbetsmiljöverket (Semesterlagen 1977:480)',
+  officialUrl: 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/semesterlag-1977480_sfs-1977-480/'
+});
+
+const STATUTORY_DAYS = 25;
+const SAMMA_SUPPLEMENT_BPS = 43;   // 0.43% per paid vacation day (§ 16 a)
+const SAMMA_DAILY_SALARY_BPS = 460; // 4.60% daily salary value / unpaid deduction
+const SAMMA_VARIABLE_BPS = 50;     // 0.50% of annual variable pay per paid day (§ 16 a)
+const PROCENT_PER_DAY_BPS = 48;    // 0.48% per entitlement day -> 12.00% for 25 statutory days (§ 16 b)
+const MS_PER_DAY = 86_400_000;
+const MAX_SEK_ORE = 999_999_999_00;
+
+const EARNING_YEARS = Object.freeze({
+  '2025-2026': Object.freeze({ start: '2025-04-01', end: '2026-03-31', label: '2025-04-01 – 2026-03-31' }),
+  '2026-2027': Object.freeze({ start: '2026-04-01', end: '2027-03-31', label: '2026-04-01 – 2027-03-31' })
+});
+
+function parseIsoDateUtc(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? '').trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const ms = Date.UTC(y, mo - 1, d);
+  const check = new Date(ms);
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) {
+    return null;
   }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
+  return ms;
+}
+
+function isLawReviewDue(now = new Date()) {
+  const dueMs = parseIsoDateUtc(LAW_META.reviewDue);
+  if (dueMs === null) return false;
+  const cur = now instanceof Date ? now : new Date(now);
+  const todayMs = Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), cur.getUTCDate());
+  return todayMs > dueMs;
+}
+
+function parseSekOre(raw) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw < 0) return 0;
+    return Math.min(MAX_SEK_ORE, Math.round(raw * 100));
+  }
+  const cleaned = String(raw ?? '').replace(/(?:sek|kr|\s)/gi, '').trim();
+  if (!cleaned) return 0;
+  const lastComma = cleaned.lastIndexOf(',');
+  const lastDot = cleaned.lastIndexOf('.');
+  let normalized = cleaned;
+  if (lastComma > lastDot) {
+    normalized = cleaned.replaceAll('.', '').replace(',', '.');
+  } else if (lastDot > lastComma) {
+    normalized = cleaned.replaceAll(',', '');
+  } else {
+    normalized = cleaned.replace(',', '.');
+  }
+  const val = Number.parseFloat(normalized);
+  if (!Number.isFinite(val) || val < 0) return 0;
+  return Math.min(MAX_SEK_ORE, Math.round(val * 100));
+}
+
+function clampInt(raw, min, max, fallback) {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function formatSek(ore, lang = 'sv', decimals = 2) {
+  const rounded = Math.round(ore);
+  const val = rounded / 100;
+  const locale = lang === 'sv' ? 'sv-SE' : 'en-SE';
+  try {
+    return new Intl.NumberFormat(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(val) + ' kr';
+  } catch {
+    return val.toFixed(decimals).replace('.', ',') + ' kr';
+  }
+}
+
+function formatInputSek(ore) {
+  if (!ore) return '';
+  const exact = Math.round(ore);
+  if (exact % 100 === 0) return String(exact / 100);
+  return (exact / 100).toFixed(2).replace('.', ',');
+}
+
+function defaultState() {
+  return {
+    schemaVersion: 1,
+    rule: 'samma', // 'samma' (0.43%) | 'procent' (12%)
+    monthlySalaryOre: 3_800_000, // 38 000 kr
+    annualGrossOre: 45_600_000,  // 456 000 kr
+    earningYear: '2025-2026',
+    empStart: '2025-04-01',
+    empEnd: '2026-03-31',
+    entitlementDays: STATUTORY_DAYS,
+    unusedDays: 10,
+    variablePayOre: 0,
+    savedDays: 0,
+    absenceDays: 0,
+    advanceDebtOre: 0,
+    advanceExempt: false,
+    sheetLabel: ''
+  };
+}
+
+function sampleState() {
+  return {
+    schemaVersion: 1,
+    rule: 'samma',
+    monthlySalaryOre: 45_000_00, // 45 000 kr
+    annualGrossOre: 427_000_00,  // 427 000 kr (9 months + variable)
+    earningYear: '2025-2026',
+    empStart: '2025-07-01',
+    empEnd: '2026-03-31',
+    entitlementDays: 25,
+    unusedDays: 8,
+    variablePayOre: 22_000_00, // 22 000 kr variable commission/bonus
+    savedDays: 3,
+    absenceDays: 0,
+    advanceDebtOre: 0,
+    advanceExempt: false,
+    sheetLabel: 'Stockholm · Exempelberäkning'
+  };
+}
+
+function normalizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  const earningYear = Object.hasOwn(EARNING_YEARS, raw.earningYear) ? raw.earningYear : base.earningYear;
+  const yr = EARNING_YEARS[earningYear];
+  const rule = raw.rule === 'procent' ? 'procent' : 'samma';
+  const entitlementDays = clampInt(raw.entitlementDays, 25, 35, STATUTORY_DAYS);
+  const empStart = parseIsoDateUtc(raw.empStart) !== null ? raw.empStart : yr.start;
+  const empEnd = parseIsoDateUtc(raw.empEnd) !== null ? raw.empEnd : yr.end;
+  const unusedDays = clampInt(raw.unusedDays, 0, entitlementDays, base.unusedDays);
+  return {
+    schemaVersion: 1,
+    rule,
+    monthlySalaryOre: clampInt(raw.monthlySalaryOre, 0, MAX_SEK_ORE, base.monthlySalaryOre),
+    annualGrossOre: clampInt(raw.annualGrossOre, 0, MAX_SEK_ORE, base.annualGrossOre),
+    earningYear,
+    empStart,
+    empEnd,
+    entitlementDays,
+    unusedDays,
+    variablePayOre: clampInt(raw.variablePayOre, 0, MAX_SEK_ORE, 0),
+    savedDays: clampInt(raw.savedDays, 0, 50, 0),
+    absenceDays: clampInt(raw.absenceDays, 0, 366, 0),
+    advanceDebtOre: clampInt(raw.advanceDebtOre, 0, MAX_SEK_ORE, 0),
+    advanceExempt: Boolean(raw.advanceExempt),
+    sheetLabel: String(raw.sheetLabel ?? '').slice(0, 80)
+  };
+}
+
+function calcEarningDays({ earningYear, empStart, empEnd, entitlementDays = STATUTORY_DAYS, absenceDays = 0 }) {
+  const yr = EARNING_YEARS[earningYear] || EARNING_YEARS['2025-2026'];
+  const yrStartMs = parseIsoDateUtc(yr.start);
+  const yrEndMs = parseIsoDateUtc(yr.end);
+  const yearTotalDays = Math.round((yrEndMs - yrStartMs) / MS_PER_DAY) + 1;
+
+  const sMs = parseIsoDateUtc(empStart);
+  const eMs = parseIsoDateUtc(empEnd);
+  if (sMs === null || eMs === null || eMs < sMs) {
+    return {
+      yearTotalDays,
+      rawEmployedDays: 0,
+      qualifyingDays: 0,
+      paidDays: 0,
+      unpaidDays: entitlementDays,
+      entitlementDays,
+      invalidRange: true
+    };
+  }
+
+  const overlapStart = Math.max(yrStartMs, sMs);
+  const overlapEnd = Math.min(yrEndMs, eMs);
+  const rawEmployedDays = overlapEnd >= overlapStart
+    ? Math.round((overlapEnd - overlapStart) / MS_PER_DAY) + 1
+    : 0;
+  const qualifyingDays = Math.max(0, rawEmployedDays - clampInt(absenceDays, 0, 366, 0));
+  const paidDays = qualifyingDays === 0
+    ? 0
+    : Math.min(entitlementDays, Math.ceil((qualifyingDays * entitlementDays) / yearTotalDays));
+  const unpaidDays = Math.max(0, entitlementDays - paidDays);
+
+  return {
+    yearTotalDays,
+    rawEmployedDays,
+    qualifyingDays,
+    paidDays,
+    unpaidDays,
+    entitlementDays,
+    invalidRange: false
+  };
+}
+
+function calculateSemesterPay(inputState) {
+  const state = normalizeState(inputState);
+  const days = calcEarningDays(state);
+  const paidDays = days.paidDays;
+  const unpaidDays = days.unpaidDays;
+  const entitlementDays = state.entitlementDays;
+  const effectiveUnusedCurrent = Math.min(state.unusedDays, paidDays);
+  const totalUnusedDays = effectiveUnusedCurrent + state.savedDays;
+
+  const isSamma = state.rule === 'samma';
+  const effectiveMonthlyOre = isSamma
+    ? state.monthlySalaryOre
+    : (days.qualifyingDays > 0
+        ? Math.round((state.annualGrossOre * days.yearTotalDays) / (12 * days.qualifyingDays))
+        : 0);
+
+  // --- Rule A: Sammaregeln (§ 16 a) ---
+  const sammaSupplementPerDayOre = Math.round((effectiveMonthlyOre * SAMMA_SUPPLEMENT_BPS) / 10000);
+  const sammaDailySalaryOre = Math.round((effectiveMonthlyOre * SAMMA_DAILY_SALARY_BPS) / 10000);
+  const sammaVariablePerDayOre = Math.round((state.variablePayOre * SAMMA_VARIABLE_BPS) / 10000);
+  const sammaDailyTotalOre = sammaDailySalaryOre + sammaSupplementPerDayOre + sammaVariablePerDayOre;
+
+  const sammaSupplementTotalOre = (sammaSupplementPerDayOre + sammaVariablePerDayOre) * paidDays;
+  const sammaFullVacationPayOre = sammaDailyTotalOre * paidDays;
+  const sammaUnpaidDeductionPerDayOre = sammaDailySalaryOre;
+  const sammaUnpaidTotalDeductionOre = sammaUnpaidDeductionPerDayOre * unpaidDays;
+  const sammaGrossPayoutOre = sammaDailyTotalOre * totalUnusedDays;
+
+  // --- Rule B: Procentregeln (§ 16 b) ---
+  const procentRateBps = entitlementDays * PROCENT_PER_DAY_BPS; // 25 * 48 = 1200 bps = 12.00%
+  const procentBasisOre = !isSamma
+    ? state.annualGrossOre + state.variablePayOre
+    : Math.round((state.monthlySalaryOre * 12 * days.qualifyingDays) / days.yearTotalDays) + state.variablePayOre;
+  const procentTotalPayOre = Math.round((procentBasisOre * procentRateBps) / 10000);
+  const procentPerDayOre = paidDays > 0 ? Math.round(procentTotalPayOre / paidDays) : 0;
+
+  let procentCurrentUnusedOre = 0;
+  if (paidDays > 0 && effectiveUnusedCurrent > 0) {
+    procentCurrentUnusedOre = effectiveUnusedCurrent === paidDays
+      ? procentTotalPayOre
+      : Math.round((procentTotalPayOre * effectiveUnusedCurrent) / paidDays);
+  }
+  const procentSavedOre = state.savedDays * procentPerDayOre;
+  const procentGrossPayoutOre = procentCurrentUnusedOre + procentSavedOre;
+
+  // --- Active selection & advance debt deduction (§ 29 a) ---
+  const grossPayoutOre = isSamma ? sammaGrossPayoutOre : procentGrossPayoutOre;
+  const advanceDeductedOre = state.advanceExempt ? 0 : Math.min(grossPayoutOre, state.advanceDebtOre);
+  const netPayoutOre = grossPayoutOre - advanceDeductedOre;
+
+  const activePrimaryOre = isSamma ? sammaSupplementTotalOre : procentTotalPayOre;
+  const activeDailyOre = isSamma ? sammaDailyTotalOre : procentPerDayOre;
+  const activeTotalValueOre = isSamma ? sammaFullVacationPayOre : procentTotalPayOre;
+
+  const ruleDeltaOre = isSamma
+    ? sammaFullVacationPayOre - procentTotalPayOre
+    : procentTotalPayOre - sammaFullVacationPayOre;
+
+  return {
+    state,
+    days,
+    effectiveUnusedCurrent,
+    totalUnusedDays,
+    procentRatePct: procentRateBps / 100,
+    samma: {
+      supplementPerDayOre: sammaSupplementPerDayOre,
+      dailySalaryOre: sammaDailySalaryOre,
+      variablePerDayOre: sammaVariablePerDayOre,
+      dailyTotalOre: sammaDailyTotalOre,
+      supplementTotalOre: sammaSupplementTotalOre,
+      fullVacationPayOre: sammaFullVacationPayOre,
+      unpaidDeductionPerDayOre: sammaUnpaidDeductionPerDayOre,
+      unpaidTotalDeductionOre: sammaUnpaidTotalDeductionOre,
+      grossPayoutOre: sammaGrossPayoutOre
+    },
+    procent: {
+      rateBps: procentRateBps,
+      basisOre: procentBasisOre,
+      totalPayOre: procentTotalPayOre,
+      perDayOre: procentPerDayOre,
+      grossPayoutOre: procentGrossPayoutOre
+    },
+    activePrimaryOre,
+    activeDailyOre,
+    activeTotalValueOre,
+    grossPayoutOre,
+    advanceDeductedOre,
+    netPayoutOre,
+    ruleDeltaOre
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    STATUTORY_DAYS,
+    SAMMA_SUPPLEMENT_BPS,
+    SAMMA_DAILY_SALARY_BPS,
+    SAMMA_VARIABLE_BPS,
+    PROCENT_PER_DAY_BPS,
+    EARNING_YEARS,
+    parseIsoDateUtc,
+    isLawReviewDue,
+    parseSekOre,
+    formatSek,
+    formatInputSek,
+    defaultState,
+    sampleState,
+    normalizeState,
+    calcEarningDays,
+    calculateSemesterPay
+  };
+}
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const STORAGE_KEY = 'se-semester-pay.state.v1';
+  const LANG_KEY = 'se-semester-pay.language';
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  let toastTimer = 0;
+  let dirty = false;
+  let undoSnapshot = null;
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function showToast(message, { undoLabel, onUndo, durationMs = 2200 } = {}) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.replaceChildren();
+    const span = document.createElement('span');
+    span.textContent = String(message ?? '');
+    toast.append(span);
+    if (undoLabel && typeof onUndo === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = undoLabel;
+      btn.onclick = () => {
+        clearTimeout(toastTimer);
+        hideToast();
+        onUndo();
+      };
+      toast.append(btn);
+      durationMs = 4500;
+    }
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  function hideToast() {
+    if (!toast) return;
     toast.classList.remove('show');
     if (typeof toast.hidePopover === 'function') {
       try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+  }
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'se-semester-pay', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
-  }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
-  }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return normalizeState(JSON.parse(raw));
+    } catch {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      return defaultState();
     }
+  }
+
+  function saveState(st) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    } catch {}
+  }
+
+  let state = loadState();
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function syncInputsFromState() {
+    el('monthlySalary').value = formatInputSek(state.monthlySalaryOre);
+    el('annualGross').value = formatInputSek(state.annualGrossOre);
+    el('earningYear').value = state.earningYear;
+    el('empStart').value = state.empStart;
+    el('empEnd').value = state.empEnd;
+    el('unusedDays').value = String(state.unusedDays);
+    el('entitlementDays').value = String(state.entitlementDays);
+    el('savedDays').value = String(state.savedDays);
+    el('variablePay').value = formatInputSek(state.variablePayOre) || '0';
+    el('absenceDays').value = String(state.absenceDays);
+    el('advanceDebt').value = formatInputSek(state.advanceDebtOre) || '0';
+    el('advanceExempt').checked = Boolean(state.advanceExempt);
+    el('sheetLabel').value = state.sheetLabel || '';
+  }
+
+  function render() {
+    const lang = currentLang();
+    const t = messages[lang];
+    const res = calculateSemesterPay(state);
+    state = res.state;
+
+    const isSamma = state.rule === 'samma';
+    el('ruleSamma').classList.toggle('is-selected', isSamma);
+    el('ruleSamma').setAttribute('aria-pressed', String(isSamma));
+    el('ruleProcent').classList.toggle('is-selected', !isSamma);
+    el('ruleProcent').setAttribute('aria-pressed', String(!isSamma));
+
+    el('sammaFieldGroup').hidden = !isSamma;
+    el('procentFieldGroup').hidden = isSamma;
+
+    // Review date check (R130): show low-key yellow banner if past reviewDue, keep open.
+    el('lawReviewBanner').hidden = !isLawReviewDue();
+
+    el('rulePill').textContent = isSamma ? t.pillSamma : t.pillProcent;
+    el('heroPrimaryTitle').textContent = isSamma ? t.heroTitleSamma : t.heroTitleProcent;
+    el('heroPrimaryValue').textContent = formatSek(res.activePrimaryOre, lang);
+    el('heroPayoutValue').textContent = formatSek(res.netPayoutOre, lang);
+
+    el('mobPrimary').textContent = formatSek(res.activePrimaryOre, lang, 0);
+    el('mobPayout').textContent = formatSek(res.netPayoutOre, lang, 0);
+
+    el('daysBadge').textContent = t.daysBadge
+      .replace('{paid}', String(res.days.paidDays))
+      .replace('{unpaid}', String(res.days.unpaidDays))
+      .replace('{total}', String(res.days.entitlementDays));
+
+    const deductionStr = res.advanceDeductedOre > 0
+      ? t.payoutDeduction.replace('{amount}', formatSek(res.advanceDeductedOre, lang))
+      : '';
+    el('payoutNote').textContent = t.payoutNote
+      .replace('{days}', String(res.totalUnusedDays))
+      .replace('{deduction}', deductionStr);
+
+    el('dateWarn').hidden = !res.days.invalidRange;
+    if (res.days.invalidRange) el('dateWarn').textContent = t.daysInvalid;
+
+    el('bdSuppLabel').textContent = isSamma ? t.bdSuppLabel : t.bdDailyProcentLabel;
+    el('bdSuppVal').textContent = isSamma
+      ? formatSek(res.samma.supplementPerDayOre, lang)
+      : formatSek(res.procent.perDayOre, lang);
+
+    el('bdDailyLabel').textContent = isSamma ? t.bdDailyTotalLabel : t.heroTitleProcent;
+    el('bdDailyVal').textContent = isSamma
+      ? formatSek(res.samma.dailyTotalOre, lang)
+      : formatSek(res.procent.totalPayOre, lang);
+
+    const rateText = String(res.procentRatePct).replace('.', lang === 'sv' ? ',' : '.');
+    el('bdUnpaidLabel').textContent = isSamma
+      ? t.bdUnpaidLabel
+      : t.bdBasisLabel.replace('{rate}', rateText);
+    el('bdUnpaidVal').textContent = isSamma
+      ? (res.samma.unpaidDeductionPerDayOre > 0
+          ? '−' + formatSek(res.samma.unpaidDeductionPerDayOre, lang)
+          : formatSek(0, lang))
+      : formatSek(res.procent.basisOre, lang);
+
+    const otherName = isSamma
+      ? t.otherProcent.replace('{rate}', rateText)
+      : t.otherSamma;
+    el('bdCompareLabel').textContent = t.bdCompareLabel.replace('{other}', otherName);
+    if (res.ruleDeltaOre > 0) {
+      el('bdCompareVal').textContent = t.compareHigher
+        .replace('{amount}', formatSek(res.ruleDeltaOre, lang))
+        .replace('{other}', otherName);
+    } else if (res.ruleDeltaOre < 0) {
+      el('bdCompareVal').textContent = t.compareLower
+        .replace('{amount}', formatSek(Math.abs(res.ruleDeltaOre), lang))
+        .replace('{other}', otherName);
+    } else {
+      el('bdCompareVal').textContent = t.compareEqual.replace('{other}', otherName);
+    }
+
+    // Print A4 sheet fields
+    el('printLabelLine').textContent = state.sheetLabel || '';
+    el('printDateLine').textContent = new Date().toISOString().slice(0, 10);
+    el('pRule').textContent = isSamma ? t.pillSamma : t.pillProcent;
+    el('pPeriod').textContent = `${state.empStart} – ${state.empEnd} (${res.days.qualifyingDays}/${res.days.yearTotalDays} d)`;
+    el('pWageLabel').textContent = isSamma ? t.monthlySalaryLabel : t.annualGrossLabel;
+    el('pWageVal').textContent = formatSek(isSamma ? state.monthlySalaryOre : state.annualGrossOre, lang);
+    el('pVarVal').textContent = formatSek(state.variablePayOre, lang);
+    el('pPaidDays').textContent = String(res.days.paidDays);
+    el('pUnpaidDays').textContent = String(res.days.unpaidDays);
+    el('pUnusedTotal').textContent = `${res.effectiveUnusedCurrent} + ${state.savedDays} = ${res.totalUnusedDays}`;
+    el('pSuppDay').textContent = formatSek(isSamma ? res.samma.supplementPerDayOre : res.procent.perDayOre, lang);
+    el('pDailyVal').textContent = formatSek(res.activeDailyOre, lang);
+    el('pPrimary').textContent = formatSek(res.activePrimaryOre, lang);
+    el('pGrossPayout').textContent = formatSek(res.grossPayoutOre, lang);
+    el('pAdvance').textContent = res.advanceDeductedOre > 0 ? '−' + formatSek(res.advanceDeductedOre, lang) : formatSek(0, lang);
+    el('pNetPayout').textContent = formatSek(res.netPayoutOre, lang);
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'se-semester-pay', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    render();
+  }
+
+  function setTab(which) {
+    const calcActive = which === 'calc';
+    el('tabCalc').setAttribute('aria-selected', String(calcActive));
+    el('tabResult').setAttribute('aria-selected', String(!calcActive));
+    el('panelCalc').classList.toggle('is-active', calcActive);
+    el('panelResult').classList.toggle('is-active', !calcActive);
+    el('mobileLiveBar').hidden = !calcActive;
+  }
+
+  function commitChange(mutator) {
+    dirty = true;
+    mutator();
+    state = normalizeState(state);
+    saveState(state);
+    render();
+  }
+
+  function applyQuarterPreset(fraction) {
+    const yr = EARNING_YEARS[state.earningYear] || EARNING_YEARS['2025-2026'];
+    const endMs = parseIsoDateUtc(yr.end);
+    const startMs = parseIsoDateUtc(yr.start);
+    const totalMs = endMs - startMs;
+    const spanMs = Math.round(totalMs * fraction);
+    const newStart = new Date(endMs - spanMs);
+    const iso = newStart.toISOString().slice(0, 10);
+    commitChange(() => {
+      state.empStart = fraction >= 1 ? yr.start : iso;
+      state.empEnd = yr.end;
+      const days = calcEarningDays(state);
+      state.unusedDays = Math.min(state.unusedDays, days.paidDays);
+    });
+    syncInputsFromState();
+  }
+
+  // Bind controls
+  el('tabCalc').onclick = () => setTab('calc');
+  el('tabResult').onclick = () => setTab('result');
+  el('mobJumpResult').onclick = () => setTab('result');
+
+  el('ruleSamma').onclick = () => commitChange(() => { state.rule = 'samma'; });
+  el('ruleProcent').onclick = () => commitChange(() => { state.rule = 'procent'; });
+
+  el('monthlySalary').addEventListener('input', e => {
+    commitChange(() => { state.monthlySalaryOre = parseSekOre(e.target.value); });
+  });
+  el('annualGross').addEventListener('input', e => {
+    commitChange(() => { state.annualGrossOre = parseSekOre(e.target.value); });
+  });
+  el('earningYear').addEventListener('change', e => {
+    const yr = EARNING_YEARS[e.target.value] || EARNING_YEARS['2025-2026'];
+    commitChange(() => {
+      state.earningYear = e.target.value;
+      state.empStart = yr.start;
+      state.empEnd = yr.end;
+    });
+    syncInputsFromState();
+  });
+  el('empStart').addEventListener('change', e => {
+    commitChange(() => { state.empStart = e.target.value; });
+  });
+  el('empEnd').addEventListener('change', e => {
+    commitChange(() => { state.empEnd = e.target.value; });
+  });
+
+  el('presetFull').onclick = () => applyQuarterPreset(1);
+  el('presetHalf').onclick = () => applyQuarterPreset(0.5);
+  el('presetQuarter').onclick = () => applyQuarterPreset(0.25);
+
+  el('unusedDown').onclick = () => {
+    commitChange(() => { state.unusedDays = Math.max(0, state.unusedDays - 1); });
+    el('unusedDays').value = String(state.unusedDays);
+  };
+  el('unusedUp').onclick = () => {
+    const maxPaid = calcEarningDays(state).paidDays;
+    commitChange(() => { state.unusedDays = Math.min(maxPaid, state.unusedDays + 1); });
+    el('unusedDays').value = String(state.unusedDays);
+  };
+  el('unusedDays').addEventListener('input', e => {
+    const v = Number.parseInt(e.target.value, 10);
+    commitChange(() => { state.unusedDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
+  });
+
+  el('entitlementDays').addEventListener('input', e => {
+    const v = Number.parseInt(e.target.value, 10);
+    commitChange(() => { if (Number.isFinite(v)) state.entitlementDays = v; });
+  });
+  el('savedDays').addEventListener('input', e => {
+    const v = Number.parseInt(e.target.value, 10);
+    commitChange(() => { state.savedDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
+  });
+  el('variablePay').addEventListener('input', e => {
+    commitChange(() => { state.variablePayOre = parseSekOre(e.target.value); });
+  });
+  el('absenceDays').addEventListener('input', e => {
+    const v = Number.parseInt(e.target.value, 10);
+    commitChange(() => { state.absenceDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
+  });
+  el('advanceDebt').addEventListener('input', e => {
+    commitChange(() => { state.advanceDebtOre = parseSekOre(e.target.value); });
+  });
+  el('advanceExempt').addEventListener('change', e => {
+    commitChange(() => { state.advanceExempt = Boolean(e.target.checked); });
+  });
+  el('sheetLabel').addEventListener('input', e => {
+    commitChange(() => { state.sheetLabel = e.target.value; });
+  });
+
+  el('printBtn').onclick = () => {
+    render();
+    if (typeof window.print === 'function') window.print();
+  };
+
+  async function copyText(text, successMsg, failMsg) {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+        return true;
       } catch {}
     }
     try {
       const area = document.createElement('textarea');
-      area.value = summary;
+      area.value = text;
       area.setAttribute('readonly', '');
       area.style.position = 'fixed';
       area.style.opacity = '0';
@@ -913,20 +2048,130 @@ if (shareBtn) {
       area.select();
       const ok = document.execCommand('copy');
       area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
+      showToast(ok ? successMsg : failMsg);
+      return ok;
     } catch {
-      showToast(t.shareFailed);
+      showToast(failMsg);
+      return false;
     }
-  };
-}
-translate();
+  }
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  el('copyBtn').onclick = () => {
+    const lang = currentLang();
+    const t = messages[lang];
+    const res = calculateSemesterPay(state);
+    const isSamma = state.rule === 'samma';
+    const lines = [
+      `${t.appTitle} (${LAW_META.region})`,
+      `${t.printRule}: ${isSamma ? t.pillSamma : t.pillProcent}`,
+      `${t.printPeriod}: ${state.empStart} – ${state.empEnd}`,
+      `${t.printPaidDays}: ${res.days.paidDays} / ${res.days.entitlementDays}`,
+      `${isSamma ? t.heroTitleSamma : t.heroTitleProcent}: ${formatSek(res.activePrimaryOre, lang)}`,
+      `${t.heroPayoutTitle}: ${formatSek(res.netPayoutOre, lang)} (${res.totalUnusedDays} d)`,
+      t.disclaimer
+    ];
+    copyText(lines.join('\n'), t.copiedToast, t.shareFailed);
+  };
+
+  el('sampleBtn').onclick = () => {
+    const prev = { ...state };
+    const prevDirty = dirty;
+    const t = messages[currentLang()];
+    dirty = true;
+    state = sampleState();
+    saveState(state);
+    syncInputsFromState();
+    render();
+    showToast(t.sampleToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        dirty = prevDirty;
+        state = normalizeState(prev);
+        saveState(state);
+        syncInputsFromState();
+        render();
+        showToast(t.restoredToast);
+      }
+    });
+  };
+
+  el('resetBtn').onclick = () => {
+    undoSnapshot = { ...state };
+    const prevDirty = dirty;
+    const t = messages[currentLang()];
+    dirty = false;
+    state = defaultState();
+    saveState(state);
+    syncInputsFromState();
+    render();
+    showToast(t.resetToast, {
+      undoLabel: t.undo,
+      onUndo: () => {
+        if (!undoSnapshot) return;
+        dirty = prevDirty;
+        state = normalizeState(undoSnapshot);
+        saveState(state);
+        syncInputsFromState();
+        render();
+        showToast(t.restoredToast);
+      }
+    });
+  };
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(LANG_KEY, choice);
+      else localStorage.removeItem(LANG_KEY);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+  el('help').onclick = () => dialog.showModal();
+
+  const shareBtn = el('share');
+  if (shareBtn) {
+    shareBtn.onclick = async () => {
+      const t = messages[currentLang()];
+      const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+      const summary = url ? `${t.shareSummary}\n${url}` : t.shareSummary;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share(url ? { title: t.appTitle, text: t.shareSummary, url } : { title: t.appTitle, text: t.shareSummary });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(summary, t.shareCopied, t.shareFailed);
+    };
+  }
+
+  el('fatalRecoverBtn').onclick = () => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    dirty = false;
+    state = defaultState();
+    saveState(state);
+    syncInputsFromState();
+    translate();
+    el('fatalBanner').hidden = true;
+  };
+
+  window.isSafeToReload = () => !dirty;
+
+  try {
+    syncInputsFromState();
+    translate();
+  } catch {
+    el('fatalBanner').hidden = false;
+  }
+})();
 </script>
 </body>
 </html>

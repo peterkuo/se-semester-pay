@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,18 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A) SE region-locked UI supports sv and en with safe fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['en', 'sv']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' missing ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['sv-SE']), 'sv');
+  assert.equal(detectLanguage(['sv-FI']), 'sv');
+  assert.equal(detectLanguage(['pl-PL', 'sv-SE']), 'en');
+  assert.equal(detectLanguage(['zh-TW']), 'en');
+  assert.equal(detectLanguage([], 'sv-SE'), 'sv');
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +109,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -200,13 +200,10 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'se-semester-pay');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
@@ -369,4 +366,58 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('Sweden Semesterlagen LAW_META, Date.UTC days, Sammaregeln 0.43% vs Procentregeln 12% and final payout', () => {
+  assert.equal(calc.LAW_META.region, 'SE');
+  assert.ok(calc.LAW_META.taxYear);
+  assert.ok(calc.LAW_META.effectiveFrom);
+  assert.ok(calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority);
+  assert.ok(calc.LAW_META.officialUrl.startsWith('https://'));
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-27T12:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-04-02T00:00:00Z')), true);
+
+  // Date.UTC() earning year day counts (365 days in 2025-2026, partial year ceil)
+  const full = calc.calcEarningDays({ earningYear: '2025-2026', empStart: '2025-04-01', empEnd: '2026-03-31' });
+  assert.equal(full.yearTotalDays, 365);
+  assert.equal(full.qualifyingDays, 365);
+  assert.equal(full.paidDays, 25);
+  assert.equal(full.unpaidDays, 0);
+
+  const half = calc.calcEarningDays({ earningYear: '2025-2026', empStart: '2025-10-01', empEnd: '2026-03-31' });
+  assert.equal(half.qualifyingDays, 182);
+  assert.equal(half.paidDays, 13);
+  assert.equal(half.unpaidDays, 12);
+  assert.equal(half.paidDays + half.unpaidDays, 25);
+
+  // Sammaregeln: 38 000 kr monthly -> 0.43% = 163.40 kr/day, 4.6% = 1748.00 kr/day, total = 1911.40 kr/day
+  const st = calc.defaultState();
+  const r1 = calc.calculateSemesterPay(st);
+  assert.equal(r1.samma.supplementPerDayOre, 16340);
+  assert.equal(r1.samma.dailySalaryOre, 174800);
+  assert.equal(r1.samma.dailyTotalOre, 191140);
+  assert.equal(r1.samma.supplementTotalOre, 16340 * 25);
+  assert.equal(r1.netPayoutOre, 191140 * 10);
+
+  // Procentregeln: 456 000 kr -> exact 12% = 54 720 kr, zero rounding drift on full payout
+  const pSt = { ...st, rule: 'procent', annualGrossOre: 45_600_000, unusedDays: 25 };
+  const r2 = calc.calculateSemesterPay(pSt);
+  assert.equal(r2.procent.totalPayOre, 5_472_000);
+  assert.equal(r2.grossPayoutOre, 5_472_000);
+
+  // Procentregeln comparison derives equivalent monthly salary from annualGrossOre (never stale monthlySalaryOre)
+  const pHigh = { ...st, rule: 'procent', monthlySalaryOre: 3_800_000, annualGrossOre: 60_000_000, unusedDays: 25 };
+  const rHigh = calc.calculateSemesterPay(pHigh);
+  assert.equal(rHigh.samma.supplementPerDayOre, 21500); // 0.43% of 50 000 kr = 215.00 kr/day
+
+  // Advance debt offset & exemption conservation
+  const advSt = { ...st, unusedDays: 10, advanceDebtOre: 500_000, advanceExempt: false };
+  const r3 = calc.calculateSemesterPay(advSt);
+  assert.equal(r3.advanceDeductedOre + r3.netPayoutOre, r3.grossPayoutOre);
+  assert.equal(r3.advanceDeductedOre, 500_000);
+
+  const advExempt = calc.calculateSemesterPay({ ...advSt, advanceExempt: true });
+  assert.equal(advExempt.advanceDeductedOre, 0);
+  assert.equal(advExempt.netPayoutOre, advExempt.grossPayoutOre);
 });

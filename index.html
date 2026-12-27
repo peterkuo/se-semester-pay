@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="SE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="se-semester-pay — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Sweden Semesterlagen (1977:480) vacation pay calculator — 25 statutory days, 0.43% Sammaregeln supplement, 12% Procentregeln holiday pay and final payout (Semesterersättning). 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="se-semester-pay">
-  <meta property="og:description" content="se-semester-pay — a simple offline counter for phones, tablets and desktops.">
-  <title>se-semester-pay</title>
+  <meta property="og:title" content="SE Semesterersättning">
+  <meta property="og:description" content="Calculate Swedish vacation days, 0.43% Sammaregeln supplement, 12% Procentregeln holiday pay &amp; termination payout offline.">
+  <title>SE Semesterersättning</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,44 +25,307 @@
   <!-- /web:head -->
 </head>
 <body>
+  <div id="fatalBanner" class="fatal-banner" role="alert" hidden>
+    <p data-text="fatalMessage">Ett oväntat fel uppstod. Dina uppgifter ligger kvar lokalt.</p>
+    <button id="fatalRecoverBtn" type="button" data-text="fatalRecover">Återställ &amp; ladda om</button>
+  </div>
+
   <main>
-    <header>
-      <strong dir="ltr">se-semester-pay</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="app-header">
+      <div class="brand">
+        <strong data-text="appTitle">SE Semesterersättning</strong>
+        <span class="region-pill" dir="ltr">SE</span>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Hjälp &amp; inställningar" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span data-text="lawReviewBanner"></span>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Vyer">
+      <button id="tabCalc" type="button" role="tab" aria-selected="true" aria-controls="panelCalc" data-text="tabCalc">Underlag</button>
+      <button id="tabResult" type="button" role="tab" aria-selected="false" aria-controls="panelResult" data-text="tabResult">Resultat</button>
+    </nav>
+
+    <div id="mobileLiveBar" class="mobile-live-bar">
+      <div class="mobile-live-nums">
+        <span><small data-text="mobileLivePrefix">Tillägg / Lön:</small> <strong id="mobPrimary" class="tabular" dir="ltr">0 kr</strong></span>
+        <span><small data-text="mobilePayoutPrefix">Slutlön:</small> <strong id="mobPayout" class="tabular" dir="ltr">0 kr</strong></span>
+      </div>
+      <button id="mobJumpResult" type="button" class="mob-jump-btn" data-text="mobileViewResult">Detaljer →</button>
+    </div>
+
+    <div class="workspace">
+      <section id="panelCalc" class="panel is-active" aria-labelledby="tabCalc">
+        <div class="card form-card">
+          <div class="field-block">
+            <span class="field-label" data-text="ruleLabel">Beräkningsregel</span>
+            <div class="seg-switch" role="group" aria-labelledby="ruleLabelText">
+              <span id="ruleLabelText" class="sr-only" data-text="ruleLabel">Beräkningsregel</span>
+              <button id="ruleSamma" type="button" class="seg-btn is-selected" aria-pressed="true" data-text="ruleSamma">Sammaregeln (0,43 % / dag)</button>
+              <button id="ruleProcent" type="button" class="seg-btn" aria-pressed="false" data-text="ruleProcent">Procentregeln (12 %)</button>
+            </div>
+          </div>
+
+          <div id="sammaFieldGroup" class="single-grid">
+            <label class="field">
+              <span data-text="monthlySalaryLabel">Månadslön (brutto, kr)</span>
+              <div class="input-wrap">
+                <input id="monthlySalary" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" placeholder="38000">
+                <span class="unit-tag" dir="ltr">SEK</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="procentFieldGroup" class="single-grid" hidden>
+            <label class="field">
+              <span data-text="annualGrossLabel">Semesterlönegrundande lön (brutto, kr)</span>
+              <div class="input-wrap">
+                <input id="annualGross" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" placeholder="456000">
+                <span class="unit-tag" dir="ltr">SEK</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field span-2">
+              <span data-text="earningYearLabel">Intjänandeår (1 april – 31 mars)</span>
+              <select id="earningYear">
+                <option value="2025-2026">2025-04-01 – 2026-03-31</option>
+                <option value="2026-2027">2026-04-01 – 2027-03-31</option>
+              </select>
+            </label>
+            <label class="field">
+              <span data-text="empStartLabel">Anställd från</span>
+              <input id="empStart" type="date" size="1" dir="ltr">
+            </label>
+            <label class="field">
+              <span data-text="empEndLabel">Anställd t.o.m.</span>
+              <input id="empEnd" type="date" size="1" dir="ltr">
+            </label>
+          </div>
+
+          <div class="preset-row" role="group">
+            <button id="presetFull" type="button" class="chip-btn" data-text="presetFull">Helår</button>
+            <button id="presetHalf" type="button" class="chip-btn" data-text="presetHalf">6 mån</button>
+            <button id="presetQuarter" type="button" class="chip-btn" data-text="presetQuarter">3 mån</button>
+          </div>
+
+          <div class="single-grid">
+            <label class="field">
+              <span data-text="unusedDaysLabel">Ej uttagna betalda dagar (för slutlön)</span>
+              <div class="stepper">
+                <button id="unusedDown" type="button" aria-label="-1">−</button>
+                <input id="unusedDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="10">
+                <button id="unusedUp" type="button" aria-label="+1">+</button>
+              </div>
+            </label>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Avdrag, rörlig lön &amp; extra dagar (valfritt)</summary>
+            <div class="exceptions-body">
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="entitlementLabel">Avtalad semesterrätt (dagar)</span>
+                  <input id="entitlementDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="25">
+                </label>
+                <label class="field">
+                  <span data-text="savedDaysLabel">Sparade semesterdagar från tidigare år</span>
+                  <input id="savedDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field">
+                  <span data-text="variablePayLabel">Rörlig lön / bonus under året (kr)</span>
+                  <input id="variablePay" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field">
+                  <span data-text="absenceDaysLabel">Ej semesterlönegrundande frånvaro (dagar)</span>
+                  <input id="absenceDays" type="text" inputmode="numeric" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+                <label class="field span-2">
+                  <span data-text="advanceDebtLabel">Förskottssemesterskuld (kr)</span>
+                  <input id="advanceDebt" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0">
+                </label>
+              </div>
+              <label class="check-row">
+                <input id="advanceExempt" type="checkbox">
+                <span data-text="advanceExemptLabel">Undantagen p.g.a. arbetsbrist, sjukdom eller &gt; 5 års anställning</span>
+              </label>
+              <div class="single-grid">
+                <label class="field">
+                  <span data-text="sheetLabel">Märkning på utskrift (valfritt, t.ex. namn / period)</span>
+                  <input id="sheetLabel" type="text" autocomplete="off" size="1">
+                </label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResult" class="panel" aria-labelledby="tabResult">
+        <div class="card result-card">
+          <div class="result-head">
+            <span class="region-badge" data-text="regionTag">Sverige · Semesterlagen (1977:480)</span>
+            <span id="rulePill" class="rule-pill">Sammaregeln · § 16 a</span>
+          </div>
+
+          <div class="hero-pair">
+            <div class="hero-box">
+              <span id="heroPrimaryTitle" class="hero-label" data-text="heroTitleSamma">Semestertillägg (Sammaregeln)</span>
+              <output id="heroPrimaryValue" class="hero-num tabular" dir="ltr">4 085,00 kr</output>
+            </div>
+            <div class="hero-box is-payout">
+              <span class="hero-label" data-text="heroPayoutTitle">Semesterersättning (Slutlön)</span>
+              <output id="heroPayoutValue" class="hero-num tabular" dir="ltr">19 114,00 kr</output>
+            </div>
+          </div>
+
+          <div class="days-strip">
+            <span id="daysBadge" class="days-pill tabular">25 betalda · 0 obetalda (av 25)</span>
+            <span id="payoutNote" class="muted-note tabular"></span>
+          </div>
+
+          <p id="dateWarn" class="date-warn" hidden></p>
+
+          <div class="breakdown-grid">
+            <div class="bd-cell">
+              <span id="bdSuppLabel" data-text="bdSuppLabel">Tillägg per betald dag</span>
+              <strong id="bdSuppVal" class="tabular" dir="ltr">163,40 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdDailyLabel" data-text="bdDailyTotalLabel">Dagsvärde (4,6 % + 0,43 %)</span>
+              <strong id="bdDailyVal" class="tabular" dir="ltr">1 911,40 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdUnpaidLabel" data-text="bdUnpaidLabel">Avdrag per obetald dag (4,6 %)</span>
+              <strong id="bdUnpaidVal" class="tabular" dir="ltr">−1 748,00 kr</strong>
+            </div>
+            <div class="bd-cell">
+              <span id="bdCompareLabel">Jämfört med Procentregeln</span>
+              <strong id="bdCompareVal" class="tabular" dir="ltr"></strong>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button id="printBtn" type="button" class="btn-primary">
+              <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span data-text="btnPrint">Skriv ut / A4</span>
+            </button>
+            <button id="copyBtn" type="button" class="btn-secondary">
+              <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span data-text="btnCopy">Kopiera</span>
+            </button>
+            <button id="sampleBtn" type="button" class="btn-secondary" data-text="btnSample">Ladda exempel</button>
+            <button id="resetBtn" type="button" class="btn-ghost" data-text="btnReset">Återställ</button>
+          </div>
+        </div>
+
+        <p id="disclaimerBox" class="disclaimer" data-text="disclaimer"></p>
+      </section>
+    </div>
+
+    <section id="printSheet" class="print-sheet" aria-label="A4 Print Summary" hidden>
+      <div class="print-header">
+        <div>
+          <h1 data-text="printTitle">SAMMANSTÄLLNING SEMESTERERSÄTTNING</h1>
+          <p data-text="printSubtitle"></p>
+        </div>
+        <div class="print-meta">
+          <span id="printLabelLine"></span>
+          <span id="printDateLine" class="tabular" dir="ltr"></span>
+        </div>
+      </div>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecBasis">Underlag</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printRule">Tillämpad regel</td><td id="pRule" class="tabular"></td></tr>
+          <tr><td data-text="printPeriod">Anställningsperiod i intjänandeår</td><td id="pPeriod" class="tabular" dir="ltr"></td></tr>
+          <tr><td id="pWageLabel">Månadslön (brutto)</td><td id="pWageVal" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="variablePayLabel">Rörlig lön / bonus under året</td><td id="pVarVal" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecDays">Intjänade dagar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printPaidDays">Betalda semesterdagar</td><td id="pPaidDays" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printUnpaidDays">Obetalda semesterdagar</td><td id="pUnpaidDays" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printUnusedTotal">Ej uttagna + sparade dagar</td><td id="pUnusedTotal" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <table class="print-table">
+        <thead>
+          <tr><th colspan="2" data-text="printSecResult">Beräknade belopp</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-text="printSuppPerDay">Semestertillägg per dag</td><td id="pSuppDay" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printDailyVal">Dagsvärde betald semesterdag</td><td id="pDailyVal" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printPrimary">Semestertillägg / Total semesterlön</td><td id="pPrimary" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printGrossPayout">Brutto semesterersättning (slutlön)</td><td id="pGrossPayout" class="tabular" dir="ltr"></td></tr>
+          <tr><td data-text="printAdvance">Avdrag förskottssemester (§ 29 a)</td><td id="pAdvance" class="tabular" dir="ltr"></td></tr>
+          <tr class="print-total-row"><td data-text="printNetPayout">Netto semesterersättning före skatt</td><td id="pNetPayout" class="tabular" dir="ltr"></td></tr>
+        </tbody>
+      </table>
+
+      <p class="print-disclaimer" data-text="disclaimer"></p>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hjälp &amp; inställningar</h2>
+      <button id="close" aria-label="Stäng">×</button>
     </form>
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Språk</label>
+      <select id="language" aria-label="Språk"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <button id="share" type="button" data-text="share">Dela verktyget</button>
+
+    <section class="help-section">
+      <h3 data-text="guideLegalHeading">Svensk semesterrätt (2025–2026)</h3>
+      <p data-text="guideSamma"></p>
+      <p data-text="guideProcent"></p>
+      <p data-text="guideFinal"></p>
+      <p data-text="guidePrivacy"></p>
+      <p class="help-disclaimer" data-text="disclaimer"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Sök efter uppdateringar och installera</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="se-semester-pay.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Ladda ner offline-HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Versionshistorik</summary>
+      <div class="current-version"><span data-text="pastCurrent">Nuvarande version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Visa alla versioner</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
@@ -71,7 +335,7 @@
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Fler appar från TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=se-semester-pay&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
