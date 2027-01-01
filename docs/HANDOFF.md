@@ -4,58 +4,65 @@
 
 - **產品名稱**：`SE Semesterersättning`（中文：瑞典年假與 12% 假期薪資）
 - **地區分類**：**(A) 類硬法規地區限定 App**，`data-region="SE"`（Sweden · *Semesterlagen 1977:480*）
-- **目前版本**：`v001 · Beta`（`version.js`: `'v001'`）
-- **介面語系**：Beta 期雙語 `['sv', 'en']`（`sv*` 用瑞典語，其他語系依 `languages.md` 回退 `en`；轉正前必補齊全 18 語系 UI 與 `PERSONA-QA`）
-- **發布狀態**：**已完成本機 `main` 初始建置與乾淨提交；待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**
+- **目前版本**：`v002 · Beta`（`version.js`: `'v002'`，A 軌 `calculator-kit` 同位取代完成）
+- **介面語系**：Beta 期雙語 `['sv', 'en']`（`sv*` 用瑞典語，其他語系回退 `en`；轉正前必補齊全 18 語系 UI 與 `PERSONA-QA`）
+- **發布狀態**：`v002` 待執行 `git commit & push` 與 `publish-app.mjs se-semester-pay --sync --queue`
 
-## 法規基準（`LAW_META`）
+## 法規基準（`LAW_META` / R0）
 
+- **LAW-SPEC**：[docs/LAW-SPEC.md](LAW-SPEC.md) — `R0-VERIFIED`（`check-law-spec.mjs se-semester-pay --require-r0-verified` 通過）
 - `region`: `'SE'`
 - `taxYear`: `'2025-2026'`
-- `effectiveFrom`: `'2025-04-01'`
-- `reviewDue`: `'2027-04-01'`（系統日期超過時顯示低調黃色警示條 `#lawReviewBanner`，維持開放試算）
+- `effectiveFrom`: `'2025-04-01'` / `effectiveTo`: `'2027-03-31'`
+- `reviewDue`: `'2027-01-15'`（不因換代順延，對齊 `LAW-SPEC.md`；逾期顯示低調黃條 `#lawReviewBanner` 且保持開放試算）
+- `ruleSets`: `se-semesterlagen-2025-2027`（`[2025-04-01, 2027-04-01)`）
 - `authority`: `'Riksdagen / Arbetsmiljöverket (Semesterlagen 1977:480)'`
 
-## 本輪驗收與評審團 2.1 紀錄
+## A 軌同位取代 Parity Matrix（零功能閹割）
 
-- **評審團 2.1 最終分數**：**93 / 100（零 P0 / 零 P1，達標放行）**
-  - 第 1 輪（87/100）：指出 2 項 P1（`Procentregeln` 下隱藏的預設月薪參與比較基準、手機 `Resultat` 分頁未隱藏 `#mobileLiveBar` 擠出 `.action-bar`）與 P2 文案／上限微瑕。
-  - 第 2 輪（93/100）：完成對稱等效月薪推算、隱藏 `#mobileLiveBar`、移除重複負號、鎖定 `#unusedUp` 上限至 `paidDays` 與收斂手機 `<header>` 至 `47px`；最後再微調 `.toast-undo` 44px 熱區與 Undo `dirty` 旗標同步並重跑全套硬防線。
-- **自動化硬防線**：
-  - `node tools/prepare-preview.mjs`：`Preview v001`（`offline.html` 同步）
-  - `node --test tools/verify.mjs`：**20/20 pass, 0 fail, 0 skipped**（含 `LAW_META`、`Date.UTC`、整數 *öre* 零尾差、18 語 `directory-names.json`）
-  - `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**
-  - `node ../webapp-kit/tools/stability-smoke.mjs .`：**8/8 gates pass**
-- **實機／模擬版面指標**：
-  - 桌機 `1280×800`：`shRatio = 1.00`，`headerH = 44px`，左右雙欄一屏收盡無水平溢位。
-  - 手機 `390×844`：`headerH = 47px`（≤ 56px），`Underlag` 分頁 `shRatio = 1.00`，`Resultat` 分頁 `shRatio = 1.19`（≤ 1.6）。
-  - **待實機項目**：正式站上線後須補 iPhone Safari / iPad / Android Chrome 主畫面安裝、列印與斷網實測。
+| ID | 既有功能 / 賣點 | 處置 | 驗證方式 |
+|---|---|---|---|
+| SE-01 | `Sammaregeln (§ 16 a)`：`0.43%` 日補貼 + `4.60%` 日薪／無薪扣薪 + `0.50%` 變動獎金日補貼（整數 *öre*） | `preserved` | 1,207 組三方對拍 + Oracle Case 3, 4 |
+| SE-02 | `Procentregeln (§ 16 b)`：`12%`（25 天起每多 1 天 +0.48%）零尾差 | `preserved` | 1,207 組三方對拍 + Oracle Case 1, 2 |
+| SE-03 | `Date.UTC` 賺取年重疊天數與無條件進位 `ceil`（`2025-2026` / `2026-2027`、缺勤、區間外 0 天） | `preserved` | 1,207 組三方對拍 + Oracle Case 5 + 邊界 |
+| SE-04 | 對稱等效月薪／等效年薪比較（`ruleDeltaOre` 不讀隱藏舊月薪） | `preserved` | 1,207 組三方對拍 + `verify.mjs` |
+| SE-05 | 離職結算 `Semesterersättning (§§ 28–30)`（5 年預支假抵扣與豁免守恆） | `preserved` | 1,207 組三方對拍 + Oracle 6 |
+| SE-06 | `LAW_META` 與 `reviewDue` 黃條（`2027-01-15`，不順延） | `improved` | `verify.mjs` + `checkLawReviewDue` |
+| SE-07 | 承接 `v002` `SE-SEMESTER-PAY-P2-001`：全欄位欄旁即時驗證（含 `unusedDays > paidDays` 提示 `⚠ 0 ≤ x ≤ <paidDays>`、`aria-invalid`、撤回過期數值與鎖定列印／複製，但保留 `#sampleBtn` / `#resetBtn` 可恢復） | `improved` | `descriptor` `round.clamp` + 瀏覽器實測 + `verify.mjs` |
+| SE-08 | 瑞典金額嚴格解析（`decimal: ","`, `group: "."`, `allowSpaceGrouping: true`）杜絕 `100` 倍放大 | `improved` | R230 `amountInput` + `verify.mjs` |
+| SE-09 | A4 列印明細 `#printSheet`（全域 `[hidden]` + `.pending-input` 雙防護不外洩警示或草稿） | `improved` | `stability-lint --strict` (0e/0w) + `stability-smoke` |
+| SE-10 | `se-semester-pay.state.v1` ↔ `se-semester-pay.state.v2` 雙向無損遷移與腐敗／未來版本保護（保留 `se-semester-pay.language`） | `preserved` | `migration-test.mjs` 雙向回退演練 + 瀏覽器實測 |
+| SE-11 | 離線單檔 `offline.html`、SW 預快取、`history.mjs` 隔離、`#moreApps` / `#share` | `preserved` | `verify.mjs` (21/21) + `stability-smoke` (8/8) |
+| SE-12 | `empEnd < empStart` 反向日期嚴格拒絕（`empSpanDays` 接線 `outputs`，`actionsAllowed: false`） | `improved` | R230 + 瀏覽器實測 + `verify.mjs` |
+
+## 本輪驗收與評審團 2.1 紀錄（v002）
+
+- **評審團 2.1 自評分數**：**94 / 100（零 P0 / 零 P1，含 R203 最短路徑）**
+  - 桌機 `1280×800`：`shRatio = 1.00`，`headerH = 44px`，`sw = 1280`，雙欄一屏完整呈現；無效 `unusedDays` 時欄旁紅框提示、溫和黃框撤回結果且仍保留 `Load example` / `Reset` 可恢復。
+  - 手機 `390×844`：`headerH = 47px`（≤ 56px），`Underlag` `shRatio = 1.00`，`Resultat` `shRatio = 1.19`（≤ 1.6），無重複 `#mobileLiveBar`，無水平溢位。
+  - **微小 P2 觀察（不阻擋）**：桌機 `pending-input` 狀態下 disabled 按鈕白字灰綠對比度偏柔和；手機 `Results` 分頁第二排 `Load example` / `Reset` 輕微捲動即可見。
+- **自動化硬防線全綠**：
+  - `node tools/prepare-preview.mjs`：`Preview v002`（`offline.html` 同步）
+  - `node --test tools/verify.mjs`：**21/21 pass, 0 fail, 0 skipped**
+  - `node ../webapp-kit/tools/verify-calc-app.mjs se-semester-pay --require-law-spec --smoke`：**`ok: true`**, `oracleCount: 7`, `r230Checks: 5`
+  - `stability-lint.mjs se-semester-pay --strict`：**0 error(s), 0 warn(s), 6 info**（已修復原 `css-print-hidden-guard` 警告）
+  - `stability-smoke.mjs se-semester-pay`：**8/8 gates pass**
+- **三方對拍、回退演練與突變測試**：
+  - 三方對拍（舊引擎 × `calculator-kit` × 獨立 Oracle）：**1,207 組**全數通過（`matched: 1207`, `oracleVerifiedCount: 7`, `dualEngineMatchedCount: 1207`, `invariantCheckedCount: 3621`, `regressions: 0`, `bothWrong: 0`, `unresolved: 0`, `invariantFailures: 0`）。
+  - 雙向無損回退演練（`v1`→`v2`→`v2` 修改→回退 `v1`→`v1` 修改→再升 `v2`）：`passed: true`；腐敗 `v2` 回傳 `corrupt-v2-preserved`；未來 schema `v99` 回傳 `unsupported-future-schema-preserved`。
+  - 突變測試：4/4 瑞典核心突變（`ceil` vs `round`、`0.43%` vs `0.80%`、`12%` vs `10%`、忽略 `unusedDays` 上限）全數變紅攔截。
+- **待實機項目**：正式站上線後補 iPhone Safari / iPad / Android Chrome 主畫面安裝、列印與斷網實測。
+
+## 回報共用庫待立項改善（未修改 `webapp-kit`；`se-semester-pay` 尚未 enroll 於 `audit.mjs` 故無法以本案名義呼叫 `submit`）
+
+1. `tools/batch-regression.mjs` 的 `checkScenario('comparison')` 寫死 `Math.min(...totals)`，不支援 `compare.benefit` (`maxBenefit`)。
+2. `tools/calculator-kit/runtime/numeric.mjs` 的 `parseStrictInputNumber` 在 `allowSpaceGrouping: true` 且 `group: " "` 時誤報 `mixed-group-separators`；以及 `validateDescriptor` 建議對未被 `outputs` 引用的具 `errorField` 檢查節點提示警告。
 
 ## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- `en`: Calculate Sweden's 25 statutory vacation days, 0.43% Sammaregeln supplement, 12% Procentregeln pay, and termination payout offline (Sweden).
-- `zh-TW`: 離線試算瑞典 25 天法定年假、0.43% 日補貼、12% 假期薪資與離職未休假結算金額（適用瑞典）。
-- `zh-CN`: 离线试算瑞典 25 天法定年假、0.43% 日补贴、12% 假期工资及离职未休假结算金额（适用瑞典）。
-- `ja`: スウェーデンの法定有給25日、0.43%加算（Sammaregeln）、12%休暇手当（Procentregeln）と退職精算をオフラインで試算（スウェーデン）。
-- `ko`: 스웨덴 법정 연차 25일, 0.43% 가산금, 12% 휴가수당 및 퇴직 정산금을 오프라인으로 계산합니다(스웨덴).
-- `es`: Calcula en Suecia los 25 días legales de vacaciones, el 0,43 % de Sammaregeln, el 12 % de Procentregeln y el finiquito offline.
-- `pt`: Calcule offline na Suécia os 25 dias legais de férias, o adicional de 0,43%, os 12% de férias e a rescisão.
-- `fr`: Calculez hors ligne en Suède vos 25 jours de congés légaux, le supplément de 0,43 %, la règle des 12 % et le solde de tout compte.
-- `de`: Berechne offline in Schweden 25 gesetzliche Urlaubstage, 0,43 % Zuschlag, 12 % Urlaubsgeld und Urlaubsabgeltung.
-- `it`: Calcola offline in Svezia i 25 giorni di ferie legali, l'indennità dello 0,43%, il 12% e la liquidazione finale.
-- `ru`: Офлайн-расчёт 25 отпускных дней в Швеции, надбавки 0,43%, правила 12% и расчёта при увольнении.
-- `tr`: İsveç'te 25 yasal izin günü, %0,43 ek ödeme, %12 tatil ücreti ve işten çıkış tazminatını çevrimdışı hesaplayın.
-- `ar`: احسب دون اتصال 25 يوم إجازة قانونية في السويد وبدل 0.43% وقاعدة 12% ومستحقات نهاية الخدمة.
-- `hi`: स्वीडन के 25 वैधानिक अवकाश दिवस, 0.43% भत्ता, 12% नियम और अंतिम भुगतान की ऑफ़लाइन गणना करें।
-- `bn`: সুইডেনের ২৫ দিনের আইনি ছুটি, ০.৪৩% ভাতা, ১২% ছুটির বেতন ও চূড়ান্ত পাওনা অফলাইনে হিসাব করুন।
-- `id`: Hitung offline 25 hari cuti legal Swedia, tunjangan 0,43%, aturan 12%, dan pesangon cuti saat berhenti bekerja.
-- `vi`: Tính ngoại tuyến 25 ngày phép năm Thụy Điển, phụ cấp 0,43%, quy tắc 12% và tiền phép khi nghỉ việc.
-- `th`: คำนวณวันลาพักร้อน 25 วันของสวีเดน เบี้ยเพิ่ม 0.43% กฎ 12% และเงินชดเชยวันลาคงเหลือแบบออฟไลน์
+- 沿用 `v001`（見 Git 歷史 `6b26923`），產品名稱 `SE Semesterersättning` 與 18 語 `tools/directory-names.json` 未變動。
 
-## GitHub 發布紀錄（GH 發布員）
-- **發布時間**：2026-12-27T15:33:50.193Z
-- **GitHub 儲存庫**：https://github.com/peterkuo/se-semester-pay（Public，分支 `main`）
-- **Pages 來源**：`main` 根目錄（`/`）
-- **正式網址**：https://peterkuo.github.io/se-semester-pay/
-- **發布版號**：v001
-- **公關佇列**：已透過 `publish-app.mjs se-semester-pay --sync --queue` 投遞至 `webApps` 待合批收錄。
+## GitHub 發布紀錄
+
+- `v001`：2026-12-27 發布至 https://peterkuo.github.io/se-semester-pay/ （Public，分支 `main`）
+- `v002`：完成 A 軌 `calculator-kit` 同位取代與全套硬防線，提交推送並透過 `publish-app.mjs se-semester-pay --sync --queue` 投遞 `directory-queue`。

@@ -2,8 +2,9 @@
 
 (() => {
   const el = id => document.getElementById(id);
-  const STORAGE_KEY = 'se-semester-pay.state.v1';
-  const LANG_KEY = 'se-semester-pay.language';
+  const LEGACY_STORAGE_KEY = STORAGE_KEYS.legacyV1;
+  const V2_STORAGE_KEY = STORAGE_KEYS.stateV2;
+  const LANG_KEY = STORAGE_KEYS.lang;
 
   const language = el('language');
   const dialog = document.querySelector('dialog');
@@ -11,6 +12,23 @@
   let toastTimer = 0;
   let dirty = false;
   let undoSnapshot = null;
+
+  // Draft validation state (supersedes legacy patch; covers every numeric/date input + unusedDays <= paidDays).
+  const fieldErrors = new Map();
+  let hasInvalidDraft = false;
+
+  const MONEY_FIELDS = [
+    ['monthlySalary', 'monthlySalaryOre'],
+    ['annualGross', 'annualGrossOre'],
+    ['variablePay', 'variablePayOre'],
+    ['advanceDebt', 'advanceDebtOre']
+  ];
+  const INT_FIELDS = [
+    ['entitlementDays', 'entitlementDays', 25, 35],
+    ['unusedDays', 'unusedDays', 0, 35],
+    ['savedDays', 'savedDays', 0, 50],
+    ['absenceDays', 'absenceDays', 0, 366]
+  ];
 
   function currentLang() {
     return choice || detectLanguage(navigator.languages, navigator.language);
@@ -52,20 +70,51 @@
     }
   }
 
+  // Non-destructive v1 -> v2 load & migration (keeps legacy v1 key read-only on migration and preserves corrupt v2).
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      return normalizeState(JSON.parse(raw));
+      const rawV2 = localStorage.getItem(V2_STORAGE_KEY);
+      if (rawV2 !== null) {
+        try {
+          const parsedV2 = JSON.parse(rawV2);
+          if (isValidStateV2(parsedV2)) {
+            return normalizeState(parsedV2.data);
+          }
+        } catch {}
+        return defaultState();
+      }
+      const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (!rawV1) return defaultState();
+      const parsedV1 = JSON.parse(rawV1);
+      const migrated = migrateV1ToV2(parsedV1);
+      if (isValidStateV2(migrated)) {
+        const serialized = JSON.stringify(migrated);
+        try {
+          localStorage.setItem(V2_STORAGE_KEY, serialized);
+          const verifyBack = localStorage.getItem(V2_STORAGE_KEY);
+          if (verifyBack === serialized) {
+            return normalizeState(migrated.data);
+          }
+        } catch {}
+        return normalizeState(migrated.data);
+      }
+      return normalizeState(parsedV1);
     } catch {
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
       return defaultState();
     }
   }
 
+  // Persist both v2 and lossless v1 mirror so rollback to v001 loses zero edits.
   function saveState(st) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      const v2 = migrateV1ToV2(st);
+      if (isValidStateV2(v2)) {
+        localStorage.setItem(V2_STORAGE_KEY, JSON.stringify(v2));
+        const proj = projectV2ToV1(v2);
+        if (proj.lossless && proj.v1State) {
+          localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(proj.v1State));
+        }
+      }
     } catch {}
   }
 
@@ -80,8 +129,8 @@
   }
 
   function syncInputsFromState() {
-    el('monthlySalary').value = formatInputSek(state.monthlySalaryOre);
-    el('annualGross').value = formatInputSek(state.annualGrossOre);
+    el('monthlySalary').value = formatInputSek(state.monthlySalaryOre) || '0';
+    el('annualGross').value = formatInputSek(state.annualGrossOre) || '0';
     el('earningYear').value = state.earningYear;
     el('empStart').value = state.empStart;
     el('empEnd').value = state.empEnd;
@@ -93,6 +142,150 @@
     el('advanceDebt').value = formatInputSek(state.advanceDebtOre) || '0';
     el('advanceExempt').checked = Boolean(state.advanceExempt);
     el('sheetLabel').value = state.sheetLabel || '';
+  }
+
+  function errorAnchor(input) {
+    const wrap = input.closest('.input-wrap, .stepper');
+    return wrap || input;
+  }
+
+  function renderFieldErrors() {
+    const invalid = fieldErrors.size > 0;
+    hasInvalidDraft = invalid;
+    el('mobileLiveBar').classList.toggle('pending-input', invalid);
+    el('panelResult').classList.toggle('pending-input', invalid);
+    el('printSheet').classList.toggle('pending-input', invalid);
+    el('pendingNotice').hidden = !invalid;
+    el('printBtn').disabled = invalid;
+    el('copyBtn').disabled = invalid;
+
+    const allIds = [
+      ...MONEY_FIELDS.map(([id]) => id),
+      ...INT_FIELDS.map(([id]) => id),
+      'empStart',
+      'empEnd'
+    ];
+    for (const id of allIds) {
+      const input = el(id);
+      if (!input) continue;
+      const errId = id + 'DraftError';
+      const msg = fieldErrors.get(id);
+      if (!msg) {
+        el(errId)?.remove();
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-errormessage');
+        continue;
+      }
+      let note = el(errId);
+      if (!note) {
+        note = document.createElement('small');
+        note.id = errId;
+        note.className = 'field-error';
+        note.setAttribute('role', 'alert');
+        errorAnchor(input).insertAdjacentElement('afterend', note);
+      }
+      note.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-errormessage', errId);
+    }
+  }
+
+  function validateCurrentInputsAndCommit({ persist = true } = {}) {
+    const t = messages[currentLang()];
+    fieldErrors.clear();
+
+    const isSamma = state.rule === 'samma';
+    const nextState = { ...state };
+
+    for (const [id, key] of MONEY_FIELDS) {
+      const raw = el(id).value;
+      const isOptionalActive = (id === 'monthlySalary' && !isSamma) || (id === 'annualGross' && isSamma);
+      if (isOptionalActive) continue;
+      const parsed = parseSekInputStrict(raw);
+      if (parsed.status !== 'ok') {
+        fieldErrors.set(id, t.errMoneyFormat);
+      } else {
+        nextState[key] = parsed.ore;
+      }
+    }
+
+    for (const [id, key, min, max] of INT_FIELDS) {
+      const raw = el(id).value;
+      const parsed = parseStrictInt(raw, min, max);
+      if (parsed.status !== 'ok') {
+        if (id === 'unusedDays') {
+          const previewDays = calcEarningDays({
+            earningYear: el('earningYear').value,
+            empStart: el('empStart').value,
+            empEnd: el('empEnd').value,
+            entitlementDays: nextState.entitlementDays,
+            absenceDays: nextState.absenceDays
+          });
+          fieldErrors.set(id, t.errUnusedRange.replace('{max}', String(previewDays.paidDays)));
+        } else {
+          fieldErrors.set(id, t.errIntRange.replace('{min}', String(min)).replace('{max}', String(max)));
+        }
+      } else {
+        nextState[key] = parsed.value;
+      }
+    }
+
+    const startVal = el('empStart').value;
+    const endVal = el('empEnd').value;
+    nextState.earningYear = el('earningYear').value;
+    nextState.empStart = startVal;
+    nextState.empEnd = endVal;
+    nextState.advanceExempt = Boolean(el('advanceExempt').checked);
+    nextState.sheetLabel = el('sheetLabel').value.slice(0, 80);
+
+    const startMs = parseIsoDateUtc(startVal);
+    const endMs = parseIsoDateUtc(endVal);
+    if (startMs === null) fieldErrors.set('empStart', t.errDateInvalid);
+    if (endMs === null) fieldErrors.set('empEnd', t.errDateInvalid);
+    if (startMs !== null && endMs !== null && endMs < startMs) {
+      fieldErrors.set('empEnd', t.daysInvalid);
+    }
+
+    if (fieldErrors.size === 0) {
+      const engineRes = evaluateStrictDraft({
+        rule: nextState.rule,
+        monthlySalary: formatInputSek(nextState.monthlySalaryOre) || '0',
+        annualGross: formatInputSek(nextState.annualGrossOre) || '0',
+        earningYear: nextState.earningYear,
+        empStart: nextState.empStart,
+        empEnd: nextState.empEnd,
+        entitlementDays: String(nextState.entitlementDays),
+        unusedDays: String(nextState.unusedDays),
+        variablePay: formatInputSek(nextState.variablePayOre) || '0',
+        savedDays: String(nextState.savedDays),
+        absenceDays: String(nextState.absenceDays),
+        advanceDebt: formatInputSek(nextState.advanceDebtOre) || '0',
+        advanceExempt: nextState.advanceExempt
+      });
+
+      if (!engineRes.actionsAllowed) {
+        const ef = engineRes.errorField || 'unusedDays';
+        if (ef === 'unusedDays') {
+          const daysInfo = calcEarningDays(nextState);
+          fieldErrors.set('unusedDays', t.errUnusedRange.replace('{max}', String(daysInfo.paidDays)));
+        } else if (ef === 'empEnd' || ef === 'empStart') {
+          fieldErrors.set(ef, t.daysInvalid);
+        } else {
+          fieldErrors.set(ef, t.pendingNotice);
+        }
+      }
+    }
+
+    if (fieldErrors.size === 0) {
+      state = normalizeState(nextState);
+      if (persist) {
+        dirty = true;
+        saveState(state);
+      }
+    }
+
+    render();
+    renderFieldErrors();
   }
 
   function render() {
@@ -211,7 +404,7 @@
       const params = new URLSearchParams({ app: 'se-semester-pay', v: ver, lang: code });
       fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
     }
-    render();
+    validateCurrentInputsAndCommit({ persist: false });
   }
 
   function setTab(which) {
@@ -223,14 +416,6 @@
     el('mobileLiveBar').hidden = !calcActive;
   }
 
-  function commitChange(mutator) {
-    dirty = true;
-    mutator();
-    state = normalizeState(state);
-    saveState(state);
-    render();
-  }
-
   function applyQuarterPreset(fraction) {
     const yr = EARNING_YEARS[state.earningYear] || EARNING_YEARS['2025-2026'];
     const endMs = parseIsoDateUtc(yr.end);
@@ -239,13 +424,15 @@
     const spanMs = Math.round(totalMs * fraction);
     const newStart = new Date(endMs - spanMs);
     const iso = newStart.toISOString().slice(0, 10);
-    commitChange(() => {
-      state.empStart = fraction >= 1 ? yr.start : iso;
-      state.empEnd = yr.end;
-      const days = calcEarningDays(state);
-      state.unusedDays = Math.min(state.unusedDays, days.paidDays);
-    });
+    state.empStart = fraction >= 1 ? yr.start : iso;
+    state.empEnd = yr.end;
+    const days = calcEarningDays(state);
+    state.unusedDays = Math.min(state.unusedDays, days.paidDays);
+    dirty = true;
+    state = normalizeState(state);
+    saveState(state);
     syncInputsFromState();
+    validateCurrentInputsAndCommit({ persist: false });
   }
 
   // Bind controls
@@ -253,75 +440,66 @@
   el('tabResult').onclick = () => setTab('result');
   el('mobJumpResult').onclick = () => setTab('result');
 
-  el('ruleSamma').onclick = () => commitChange(() => { state.rule = 'samma'; });
-  el('ruleProcent').onclick = () => commitChange(() => { state.rule = 'procent'; });
+  el('ruleSamma').onclick = () => {
+    dirty = true;
+    state.rule = 'samma';
+    syncInputsFromState();
+    validateCurrentInputsAndCommit({ persist: true });
+  };
+  el('ruleProcent').onclick = () => {
+    dirty = true;
+    state.rule = 'procent';
+    syncInputsFromState();
+    validateCurrentInputsAndCommit({ persist: true });
+  };
 
-  el('monthlySalary').addEventListener('input', e => {
-    commitChange(() => { state.monthlySalaryOre = parseSekOre(e.target.value); });
-  });
-  el('annualGross').addEventListener('input', e => {
-    commitChange(() => { state.annualGrossOre = parseSekOre(e.target.value); });
-  });
+  for (const [id] of MONEY_FIELDS) {
+    el(id).addEventListener('input', () => validateCurrentInputsAndCommit({ persist: true }));
+  }
+  for (const [id] of INT_FIELDS) {
+    el(id).addEventListener('input', () => validateCurrentInputsAndCommit({ persist: true }));
+  }
+
   el('earningYear').addEventListener('change', e => {
     const yr = EARNING_YEARS[e.target.value] || EARNING_YEARS['2025-2026'];
-    commitChange(() => {
-      state.earningYear = e.target.value;
-      state.empStart = yr.start;
-      state.empEnd = yr.end;
-    });
+    state.earningYear = e.target.value;
+    state.empStart = yr.start;
+    state.empEnd = yr.end;
+    const days = calcEarningDays(state);
+    state.unusedDays = Math.min(state.unusedDays, days.paidDays);
+    dirty = true;
     syncInputsFromState();
+    validateCurrentInputsAndCommit({ persist: true });
   });
-  el('empStart').addEventListener('change', e => {
-    commitChange(() => { state.empStart = e.target.value; });
-  });
-  el('empEnd').addEventListener('change', e => {
-    commitChange(() => { state.empEnd = e.target.value; });
-  });
+  el('empStart').addEventListener('change', () => validateCurrentInputsAndCommit({ persist: true }));
+  el('empEnd').addEventListener('change', () => validateCurrentInputsAndCommit({ persist: true }));
 
   el('presetFull').onclick = () => applyQuarterPreset(1);
   el('presetHalf').onclick = () => applyQuarterPreset(0.5);
   el('presetQuarter').onclick = () => applyQuarterPreset(0.25);
 
   el('unusedDown').onclick = () => {
-    commitChange(() => { state.unusedDays = Math.max(0, state.unusedDays - 1); });
-    el('unusedDays').value = String(state.unusedDays);
+    const maxPaid = calcEarningDays(state).paidDays;
+    const next = Math.max(0, Math.min(maxPaid, state.unusedDays) - 1);
+    state.unusedDays = next;
+    el('unusedDays').value = String(next);
+    dirty = true;
+    validateCurrentInputsAndCommit({ persist: true });
   };
   el('unusedUp').onclick = () => {
     const maxPaid = calcEarningDays(state).paidDays;
-    commitChange(() => { state.unusedDays = Math.min(maxPaid, state.unusedDays + 1); });
-    el('unusedDays').value = String(state.unusedDays);
+    const next = Math.min(maxPaid, Math.max(0, state.unusedDays) + 1);
+    state.unusedDays = next;
+    el('unusedDays').value = String(next);
+    dirty = true;
+    validateCurrentInputsAndCommit({ persist: true });
   };
-  el('unusedDays').addEventListener('input', e => {
-    const v = Number.parseInt(e.target.value, 10);
-    commitChange(() => { state.unusedDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
-  });
 
-  el('entitlementDays').addEventListener('input', e => {
-    const v = Number.parseInt(e.target.value, 10);
-    commitChange(() => { if (Number.isFinite(v)) state.entitlementDays = v; });
-  });
-  el('savedDays').addEventListener('input', e => {
-    const v = Number.parseInt(e.target.value, 10);
-    commitChange(() => { state.savedDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
-  });
-  el('variablePay').addEventListener('input', e => {
-    commitChange(() => { state.variablePayOre = parseSekOre(e.target.value); });
-  });
-  el('absenceDays').addEventListener('input', e => {
-    const v = Number.parseInt(e.target.value, 10);
-    commitChange(() => { state.absenceDays = Number.isFinite(v) ? Math.max(0, v) : 0; });
-  });
-  el('advanceDebt').addEventListener('input', e => {
-    commitChange(() => { state.advanceDebtOre = parseSekOre(e.target.value); });
-  });
-  el('advanceExempt').addEventListener('change', e => {
-    commitChange(() => { state.advanceExempt = Boolean(e.target.checked); });
-  });
-  el('sheetLabel').addEventListener('input', e => {
-    commitChange(() => { state.sheetLabel = e.target.value; });
-  });
+  el('advanceExempt').addEventListener('change', () => validateCurrentInputsAndCommit({ persist: true }));
+  el('sheetLabel').addEventListener('input', () => validateCurrentInputsAndCommit({ persist: true }));
 
   el('printBtn').onclick = () => {
+    if (hasInvalidDraft) return;
     render();
     if (typeof window.print === 'function') window.print();
   };
@@ -353,6 +531,7 @@
   }
 
   el('copyBtn').onclick = () => {
+    if (hasInvalidDraft) return;
     const lang = currentLang();
     const t = messages[lang];
     const res = calculateSemesterPay(state);
@@ -377,7 +556,7 @@
     state = sampleState();
     saveState(state);
     syncInputsFromState();
-    render();
+    validateCurrentInputsAndCommit({ persist: false });
     showToast(t.sampleToast, {
       undoLabel: t.undo,
       onUndo: () => {
@@ -385,7 +564,7 @@
         state = normalizeState(prev);
         saveState(state);
         syncInputsFromState();
-        render();
+        validateCurrentInputsAndCommit({ persist: false });
         showToast(t.restoredToast);
       }
     });
@@ -399,7 +578,7 @@
     state = defaultState();
     saveState(state);
     syncInputsFromState();
-    render();
+    validateCurrentInputsAndCommit({ persist: false });
     showToast(t.resetToast, {
       undoLabel: t.undo,
       onUndo: () => {
@@ -408,7 +587,7 @@
         state = normalizeState(undoSnapshot);
         saveState(state);
         syncInputsFromState();
-        render();
+        validateCurrentInputsAndCommit({ persist: false });
         showToast(t.restoredToast);
       }
     });
@@ -450,7 +629,10 @@
   }
 
   el('fatalRecoverBtn').onclick = () => {
-    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    try {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.removeItem(V2_STORAGE_KEY);
+    } catch {}
     dirty = false;
     state = defaultState();
     saveState(state);
@@ -459,7 +641,7 @@
     el('fatalBanner').hidden = true;
   };
 
-  window.isSafeToReload = () => !dirty;
+  window.isSafeToReload = () => !dirty && !hasInvalidDraft;
 
   try {
     syncInputsFromState();

@@ -34,9 +34,7 @@
 * { box-sizing: border-box; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-@media screen {
-  [hidden] { display: none !important; }
-}
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -738,7 +736,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .app-header, .law-banner, .tabs, .mobile-live-bar, .workspace, dialog, #toast, .fatal-banner {
     display: none !important;
   }
-  #printSheet {
+  #printSheet:not(.pending-input) {
     display: block !important;
   }
   .print-header {
@@ -784,4 +782,38 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     font-size: 8.5pt;
     color: #444;
   }
+}
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+input[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+  background: var(--danger-bg) !important;
+}
+.pending-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--warn-line);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+#mobileLiveBar.pending-input,
+#printSheet.pending-input {
+  display: none !important;
+}
+#panelResult.pending-input .hero-pair,
+#panelResult.pending-input .days-strip,
+#panelResult.pending-input .breakdown-grid {
+  display: none !important;
+}
+@media print {
+  body .pending-input { display: none !important; }
 }

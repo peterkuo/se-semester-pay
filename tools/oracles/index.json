@@ -1,0 +1,442 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "se-semester-pay",
+  "cases": [
+    {
+      "id": "SE-PROCENT-400K-25D",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 16b",
+        "docs/LAW-SPEC.md#spot-check-1"
+      ],
+      "input": {
+        "rule": "procent",
+        "annualGross": "400000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-04-01",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "25",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "paidDays": "25",
+        "unpaidDays": "0",
+        "procentRateBps": "1200",
+        "procentTotalPayOre": "4800000",
+        "procentPerDayOre": "192000",
+        "grossPayoutOre": "4800000",
+        "netPayoutOre": "4800000"
+      },
+      "derivation": [
+        "Full qualifying year 2025-04-01 to 2026-03-31 = 365 days -> 25 paid statutory days",
+        "Procentregeln 12% of 400,000 SEK = 48,000 SEK (4,800,000 öre)",
+        "Per paid day = 48,000 / 25 = 1,920 SEK (192,000 öre)"
+      ]
+    },
+    {
+      "id": "SE-PROCENT-HOURLY-250K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 16b",
+        "S2: Verksamt.se",
+        "docs/LAW-SPEC.md#spot-check-2"
+      ],
+      "input": {
+        "rule": "procent",
+        "annualGross": "250000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-04-01",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "25",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "paidDays": "25",
+        "procentTotalPayOre": "3000000",
+        "procentPerDayOre": "120000",
+        "netPayoutOre": "3000000"
+      },
+      "derivation": [
+        "Hourly worker qualifying pay 250,000 SEK * 12% = 30,000 SEK (3,000,000 öre)",
+        "Per day = 30,000 / 25 = 1,200 SEK (120,000 öre)"
+      ]
+    },
+    {
+      "id": "SE-SAMMA-40K-25D",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 16a",
+        "docs/LAW-SPEC.md#spot-check-3"
+      ],
+      "input": {
+        "rule": "samma",
+        "monthlySalary": "40000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-04-01",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "10",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "paidDays": "25",
+        "sammaSupplementPerDayOre": "17200",
+        "sammaSupplementTotalOre": "430000",
+        "sammaDailySalaryOre": "184000",
+        "sammaDailyTotalOre": "201200",
+        "netPayoutOre": "2012000"
+      },
+      "derivation": [
+        "Statutory supplement = 40,000 * 0.43% = 172 SEK/day (17,200 öre)",
+        "Total statutory supplement = 172 * 25 = 4,300 SEK (430,000 öre)",
+        "Daily value = 40,000 * 4.6% (1,840 SEK) + 172 = 2,012 SEK (201,200 öre); 10 unused days = 20,120 SEK"
+      ]
+    },
+    {
+      "id": "SE-SAMMA-50K-20D",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 16a",
+        "docs/LAW-SPEC.md#spot-check-4"
+      ],
+      "input": {
+        "rule": "samma",
+        "monthlySalary": "50000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-06-15",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "20",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "qualifyingDays": "290",
+        "paidDays": "20",
+        "unpaidDays": "5",
+        "sammaSupplementPerDayOre": "21500",
+        "sammaSupplementTotalOre": "430000"
+      },
+      "derivation": [
+        "2025-06-15 to 2026-03-31 inclusive = 290 days -> ceil(290 * 25 / 365) = ceil(19.863) = 20 paid days",
+        "Supplement per day = 50,000 * 0.43% = 215 SEK (21,500 öre)",
+        "20 paid days * 215 SEK = 4,300 SEK (430,000 öre)"
+      ]
+    },
+    {
+      "id": "SE-ACCRUAL-180D-CEIL-13D",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 7",
+        "docs/LAW-SPEC.md#spot-check-5"
+      ],
+      "input": {
+        "rule": "samma",
+        "monthlySalary": "38000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-10-03",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "13",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "yearTotalDays": "365",
+        "qualifyingDays": "180",
+        "paidDays": "13",
+        "unpaidDays": "12"
+      },
+      "derivation": [
+        "2025-10-03 to 2026-03-31 inclusive = 29 + 30 + 31 + 31 + 28 + 31 = 180 days",
+        "Accrued paid days = ceil(180 * 25 / 365) = ceil(12.3287...) = 13 paid days, 12 unpaid days"
+      ]
+    },
+    {
+      "id": "SE-ADVANCE-OFFSET-EXEMPT",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) § 29a",
+        "se-semester-pay/tools/verify.mjs"
+      ],
+      "input": {
+        "rule": "samma",
+        "monthlySalary": "38000",
+        "earningYear": "2025-2026",
+        "empStart": "2025-04-01",
+        "empEnd": "2026-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "10",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "5000",
+        "advanceExempt": false
+      },
+      "expected": {
+        "sammaSupplementPerDayOre": "16340",
+        "sammaDailySalaryOre": "174800",
+        "sammaDailyTotalOre": "191140",
+        "grossPayoutOre": "1911400",
+        "advanceDeductedOre": "500000",
+        "netPayoutOre": "1411400"
+      },
+      "derivation": [
+        "38,000 * 0.43% = 163.40 SEK; 38,000 * 4.6% = 1,748.00 SEK -> daily total = 1,911.40 SEK",
+        "10 unused days = 19,114.00 SEK gross minus 5,000.00 SEK advance offset = 14,114.00 SEK net"
+      ]
+    },
+    {
+      "id": "SE-PROCENT-2026-2027-WINDOW",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "se-semesterlagen-2025-2027",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "S1: Semesterlagen (1977:480) §§ 4, 16b"
+      ],
+      "input": {
+        "rule": "procent",
+        "annualGross": "600000",
+        "earningYear": "2026-2027",
+        "empStart": "2026-04-01",
+        "empEnd": "2027-03-31",
+        "entitlementDays": "25",
+        "unusedDays": "25",
+        "variablePay": "0",
+        "savedDays": "0",
+        "absenceDays": "0",
+        "advanceDebt": "0",
+        "advanceExempt": false
+      },
+      "expected": {
+        "yearTotalDays": "365",
+        "paidDays": "25",
+        "effectiveMonthlyOre": "5000000",
+        "sammaSupplementPerDayOre": "21500",
+        "procentTotalPayOre": "7200000",
+        "netPayoutOre": "7200000"
+      },
+      "derivation": [
+        "Earning year 2026-04-01 to 2027-03-31 = 365 days",
+        "Equivalent monthly salary = 600,000 / 12 = 50,000 SEK (5,000,000 öre) -> Sammaregeln supplement 215 SEK/day",
+        "Procentregeln 12% of 600,000 = 72,000 SEK (7,200,000 öre)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SE-SEM-AMOUNT-001: Swedish SEK minor-unit öre parser accepts comma decimals and space/dot thousands, rejects mixed separators and negatives",
+      "digits": 2,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": true,
+      "allowSpaceGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "99999999900",
+      "grouped": [
+        "38 000,50",
+        3800050
+      ],
+      "extra": [
+        [
+          "38.000,50",
+          3800050
+        ],
+        [
+          "38000.50",
+          null
+        ],
+        [
+          "38,123",
+          null
+        ],
+        [
+          "-100",
+          null
+        ],
+        [
+          "38 000,00",
+          3800000
+        ],
+        [
+          "38,5",
+          3850
+        ]
+      ]
+    },
+    "fields": {
+      "monthlySalaryField": {
+        "basis": "SE-SEM-FIELD-SALARY-001: Invalid monthlySalary retracts netPayoutOre and recovers cleanly",
+        "field": "monthlySalary",
+        "outputId": "netPayoutOre",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "38000",
+          1911400
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "38000.50",
+            null
+          ],
+          [
+            "38,123",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "38 000,00",
+            1911400
+          ]
+        ]
+      },
+      "unusedDaysField": {
+        "basis": "SE-SEMESTER-PAY-P2-001: Unused paid days above earned paidDays retracts result cleanly",
+        "field": "unusedDays",
+        "outputId": "netPayoutOre",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10",
+          1911400
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "26",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "25",
+            4778500
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "accrualHalfYearCeilBoundary": {
+        "basis": "SE-SEM-BOUNDARY-CEIL-001: Ceiling pro-rata accrual steps from 12 to 13 paid days across 175 vs 176 days (175*25/365=11.986, 176*25/365=12.055)",
+        "field": "empStart",
+        "outputId": "paidDays",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "empStart": "2025-10-08",
+            "empEnd": "2026-03-31"
+          },
+          12
+        ],
+        "at": [
+          {
+            "empStart": "2025-10-07",
+            "empEnd": "2026-03-31"
+          },
+          13
+        ],
+        "after": [
+          {
+            "empStart": "2025-10-06",
+            "empEnd": "2026-03-31"
+          },
+          13
+        ]
+      },
+      "unusedCapAtPaidDaysBoundary": {
+        "basis": "SE-SEMESTER-PAY-P2-001: unusedDays boundary at exact earned paidDays (13) vs 14 retracted",
+        "field": "unusedDays",
+        "outputId": "netPayoutOre",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "empStart": "2025-10-03",
+            "empEnd": "2026-03-31",
+            "unusedDays": "12"
+          },
+          2293680
+        ],
+        "at": [
+          {
+            "empStart": "2025-10-03",
+            "empEnd": "2026-03-31",
+            "unusedDays": "13"
+          },
+          2484820
+        ],
+        "after": [
+          {
+            "empStart": "2025-10-03",
+            "empEnd": "2026-03-31",
+            "unusedDays": "14"
+          },
+          null
+        ]
+      }
+    }
+  }
+}

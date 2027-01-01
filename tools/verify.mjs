@@ -421,3 +421,43 @@ test('Sweden Semesterlagen LAW_META, Date.UTC days, Sammaregeln 0.43% vs Procent
   assert.equal(advExempt.advanceDeductedOre, 0);
   assert.equal(advExempt.netPayoutOre, advExempt.grossPayoutOre);
 });
+
+test('calculator-kit single-engine strict parsing, P2-001 unusedDays cap, reversed dates and v1<->v2 migration', () => {
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-15T12:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-17T00:00:00Z')), true);
+
+  // Strict Swedish money parser (rejects mixed separators, excess decimals, negatives)
+  assert.equal(calc.parseSekInputStrict('38 000,50').ore, 3800050);
+  assert.equal(calc.parseSekInputStrict('38.000,50').ore, 3800050);
+  assert.equal(calc.parseSekInputStrict('38000.50').status, 'invalid');
+  assert.equal(calc.parseSekInputStrict('38,123').status, 'invalid');
+  assert.equal(calc.parseSekInputStrict('-100').status, 'invalid');
+
+  // Strict draft retraction: unusedDays > paidDays (SE-SEMESTER-PAY-P2-001) & reversed dates
+  const overUnused = calc.evaluateStrictDraft({
+    rule: 'samma', monthlySalary: '38000', annualGross: '456000', earningYear: '2025-2026',
+    empStart: '2025-10-03', empEnd: '2026-03-31', entitlementDays: '25', unusedDays: '14',
+    variablePay: '0', savedDays: '0', absenceDays: '0', advanceDebt: '0', advanceExempt: false
+  });
+  assert.equal(overUnused.actionsAllowed, false);
+  assert.equal(overUnused.errorField, 'unusedDays');
+
+  const revDates = calc.evaluateStrictDraft({
+    rule: 'samma', monthlySalary: '38000', annualGross: '456000', earningYear: '2025-2026',
+    empStart: '2026-03-31', empEnd: '2025-04-01', entitlementDays: '25', unusedDays: '0',
+    variablePay: '0', savedDays: '0', absenceDays: '0', advanceDebt: '0', advanceExempt: false
+  });
+  assert.equal(revDates.actionsAllowed, false);
+  assert.equal(revDates.errorField, 'empEnd');
+
+  // Lossless v1 <-> v2 migration roundtrip & validation
+  const v1 = calc.sampleState();
+  const v2 = calc.migrateV1ToV2(v1);
+  assert.equal(calc.isValidStateV2(v2), true);
+  assert.equal(v2.schemaVersion, 2);
+  const back = calc.projectV2ToV1(v2);
+  assert.equal(back.lossless, true);
+  assert.deepEqual(back.v1State, v1);
+  assert.equal(calc.isValidStateV2({ schemaVersion: 2, data: {} }), false);
+});
